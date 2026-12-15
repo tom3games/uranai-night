@@ -1,6 +1,6 @@
 // 一晩の組み立てと判定（画面に触らない部分）。node の sim.mjs からも読める
 (function () {
-  var NIGHT_N = 9, WARN_AT = 3, LEAVE_AT = 4, RUMOR_MAX = 4, HUMAN_PORTRAITS = 16
+  var NIGHT_N = 5, WARN_AT = 3, LEAVE_AT = 4, RUMOR_MAX = 3, HUMAN_PORTRAITS = 16
   function rng(seed) { var a = seed >>> 0; return function () { a += 0x6D2B79F5; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t } return a }
   function pick(a, r) { return a[Math.floor(r() * a.length)] }
@@ -43,7 +43,7 @@
   // 一晩の客を決める。seed が同じなら同じ夜
   function makeNight(seed) {
     var r = rng(seed)
-    var others = shuffle(D.KINDS.slice(1), r).slice(0, r() < 0.5 ? 1 : 2)
+    var others = shuffle(D.KINDS.slice(1), r).slice(0, 1)
     var nonKinds = [D.KINDS[0]].concat(others)
     var nHuman = NIGHT_N - nonKinds.length - 1
     var truths = shuffle(D.TRUTHS.map(function (t) { return t.id }), r)
@@ -123,8 +123,8 @@
     if (st.end !== null) return st.end
     if (st.i < NIGHT_N) return null
     if (st.hits === NIGHT_N) return 0
-    if (st.hits >= 7) return 1
-    if (st.gen >= 4) return 3
+    if (st.hits >= NIGHT_N - 1) return 1
+    if (st.gen >= 3) return 3
     return 2
   }
   var UR = { SEX: SEX, rng: rng, shuffle: shuffle, byId: byId, lineOf: lineOf, makeNight: makeNight, newState: newState, look: look, tell: tell, leave: leave, ending: ending, NIGHT_N: NIGHT_N, WARN_AT: WARN_AT, LEAVE_AT: LEAVE_AT, RUMOR_MAX: RUMOR_MAX }

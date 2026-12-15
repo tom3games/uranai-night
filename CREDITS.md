@@ -10,3 +10,5 @@
 - snd/amb.mp3: 100 CC0 SFX #2 / rubberduck / CC0
 - snd/bell.mp3: 100 CC0 SFX / rubberduck / CC0
 - snd/tick.mp3: Interface Sounds / Kenney / CC0
+- snd/whoosh.mp3, puff.mp3: Wind / IgnasD / CC0 をフィルタ・速度変更で加工（birthday-candles と同じ物）
+- snd/thud.mp3: 75 CC0 breaking / falling / hit sfx / rubberduck / CC0。snd/boom.mp3 はそれを低く加工

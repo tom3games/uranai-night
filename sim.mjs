@@ -46,7 +46,7 @@ for (const [name, p] of Object.entries(policies)) {
     const st = UR.newState(), b = bot(p, r)
     for (const c of night.customers) { if (st.end !== null) break; b(st, c) }
     const e = UR.ending(st) ?? 2
-    hist[e]++; hits += st.hits; nights++; if (st.hits === 9) nine++
+    hist[e]++; hits += st.hits; nights++; if (st.hits === UR.NIGHT_N) nine++
   }
   out[name] = { 'avgHits': (hits / nights).toFixed(2), 'legend%': (hist[0] / nights * 100).toFixed(1), 'end%': hist.map(x => (x / nights * 100).toFixed(0)).join('/') }
 }

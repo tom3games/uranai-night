@@ -91,7 +91,8 @@
     return tk.map(function (t, i) { return '<span class="' + (off.indexOf(i) >= 0 ? 'off' : '') + '">' + t + '</span>' }).join(lang === 'en' ? '&nbsp;' : '')
   }
   function setSign(el, misses) { el.innerHTML = signHTML(misses) }
-  function total() { var st = api.st; return st ? { n: 90 + st.i, h: 90 + st.hits } : { n: 90, h: 90 } }
+  var BASE = 99 - UR.NIGHT_N // 一晩全部当てると 99発99中（結果は百発九十九中）
+  function total() { var st = api.st; return st ? { n: BASE + st.i, h: BASE + st.hits } : { n: BASE, h: BASE } }
   function totalTxt() { var t = total(); return UI('total', t) }
 
   // ---- 画面切替 ----
@@ -118,7 +119,7 @@
 
   // ---- 音 ----
   function sfx(n, o) { try { Snd.play(n, o) } catch (e) {} }
-  var SNDDEF = { ding: ['snd/ding1.mp3', 'snd/ding3.mp3'], glass: ['snd/glass1.mp3', 'snd/glass2.mp3'], door: ['snd/door.mp3'], doorclose: ['snd/doorclose.mp3'], paper: ['snd/paper.mp3'], slam: ['snd/slam.mp3'], coin: ['snd/coin.mp3'], bell: ['snd/bell.mp3'], tick: ['snd/tick.mp3'] }
+  var SNDDEF = { whoosh: ['snd/whoosh.mp3'], puff: ['snd/puff.mp3'], thud: ['snd/thud.mp3'], boom: ['snd/boom.mp3'], ding: ['snd/ding1.mp3', 'snd/ding3.mp3'], glass: ['snd/glass1.mp3', 'snd/glass2.mp3'], door: ['snd/door.mp3'], doorclose: ['snd/doorclose.mp3'], paper: ['snd/paper.mp3'], slam: ['snd/slam.mp3'], coin: ['snd/coin.mp3'], bell: ['snd/bell.mp3'], tick: ['snd/tick.mp3'] }
 
   // ---- 遊ぶ ----
   function newGame() {
@@ -143,7 +144,7 @@
     var st = api.st
     var c = api.night.customers[st.i]; api.cur = c; api.looks = []; api.shown = {}
     var box = $('#custBox'), img = $('#cust')
-    box.className = 'in0'; img.className = ''; $('#glyphOver').style.opacity = 0; hideBubble()
+    box.className = 'in0'; img.className = ''; $('#glyphOver').style.opacity = 0; hideBubble(); clearReact()
     img.src = 'img/' + c.portrait + '.webp'; hideZoom(); preloadClues(c)
     renderAreas(); renderCards(); renderPips(); renderPlayTop(); closeOpts()
     $('#bTell').disabled = true
@@ -236,6 +237,29 @@
     $('#opts').querySelectorAll('.oBtn').forEach(function (b) { b.onclick = function () { choose(b.dataset.o) } })
     $('#opts .oBack').onclick = function () { if (api.phase === 'choose') { api.phase = 'look'; closeOpts(); renderAreas() } }
   }
+  // ---- 当てた瞬間の動き ----
+  var REACT = { t1: 'cry', t2: 'bow', t3: 'back', t4: 'slump', t5: 'jump', t6: 'pray', t7: 'leap', t8: 'faint', t9: 'run' }
+  function rfx(cls, n, f) {
+    var box = $('#rfx'); if (!box) return
+    for (var i = 0; i < n; i++) { var e = document.createElement('i'); e.className = cls; var o = f(i); e.style.left = o.x + '%'; e.style.top = o.y + '%'; if (o.dx != null) e.style.setProperty('--dx', o.dx + '%'); if (o.dy != null) e.style.setProperty('--dy', o.dy + '%'); if (o.d) e.style.animationDelay = o.d + 's'; if (o.txt) e.textContent = o.txt; box.appendChild(e) }
+  }
+  function react(kind) {
+    var box = $('#custBox'), F = api.fast ? 0.02 : 1
+    box.classList.add('x-' + kind)
+    if (kind === 'cry') { rfx('tear', 14, function (i) { return { x: i % 2 ? 56 : 41, y: 30, dx: (i % 2 ? 1 : -1) * (10 + (i * 7) % 18), d: (i >> 1) * 0.16 * F } }); sfx('slam', { vol: 0.15, rate: 1.8 }) }
+    if (kind === 'jump') { rfx('spark', 10, function (i) { var a = i / 10 * 6.28; return { x: 46, y: 22, dx: Math.cos(a) * 160, dy: Math.sin(a) * 160, d: (i % 3) * 0.12 * F } }); sfx('ding', { vol: 0.5 }) }
+    if (kind === 'pray') { sfx('bell', { vol: 0.3, rate: 1.5 }) }
+    if (kind === 'leap') { sfx('whoosh', { vol: 0.5, rate: 1.4 }); setTimeout(function () { sfx('thud', { vol: 0.6 }) }, 560 * F) }
+    if (kind === 'faint') { setTimeout(function () { sfx('thud', { vol: 0.9 }); sfx('boom', { vol: 0.5 }); $('#vPlay').classList.add('quake'); setTimeout(function () { $('#vPlay').classList.remove('quake') }, 400) }, 1350 * F); rfx('zz', 3, function (i) { return { x: 30 + i * 6, y: 60 - i * 6, txt: '…', d: (1.5 + i * 0.25) * F } }) }
+    if (kind === 'run') { setTimeout(function () { sfx('whoosh', { vol: 0.8 }); rfx('dust', 5, function (i) { return { x: 30 + i * 6, y: 80, dx: -60 - i * 20, d: i * 0.05 } }) }, 480 * F); setTimeout(function () { sfx('door', { vol: 0.6, rate: 1.3 }) }, 1100 * F) }
+    if (kind === 'slump') { setTimeout(function () { sfx('thud', { vol: 0.5, rate: 0.8 }) }, 450 * F) }
+    if (kind === 'back') { sfx('slam', { vol: 0.2, rate: 2 }) }
+    if (kind === 'bow') { setTimeout(function () { sfx('thud', { vol: 0.25, rate: 1.6 }) }, 220 * F) }
+    if (kind === 'poof') { sfx('puff', { vol: 0.9 }); sfx('boom', { vol: 0.45 }); rfx('flash', 1, function () { return { x: 0, y: 0 } }); rfx('smoke', 9, function (i) { var a = i / 9 * 6.28; return { x: 35, y: 30, dx: Math.cos(a) * 90, dy: Math.sin(a) * 70 - 20, d: (i % 3) * 0.05 } }) }
+  }
+  api.react = react
+  function clearReact() { var b = $('#rfx'); if (b) b.innerHTML = '' }
+
   async function choose(id) {
     if (api.phase !== 'choose') return
     api.phase = 'react'; closeOpts()
@@ -247,17 +271,17 @@
       var kind = c.kind === 'non' ? c.ans : null
       if (kind) {
         var cls = { alien: 'rv-alien', kappa: 'rv-kappa', tanuki: 'rv-tanuki', kitsune: 'rv-kitsune', ghost: 'rv-ghost', yuki: 'rv-yuki', rokuro: 'rv-rokuro', robot: 'rv-robot', shini: 'rv-shini' }[kind]
-        img.className = cls
+        react('poof'); await wait(api.fast ? 5 : 220); img.className = cls
         var kk = UR.byId(kind); var gv = $('#glyphOver'); gv.innerHTML = gl(kk.clues.face[0] === 'eye' ? (kk.clues.hand[0] === 'hand' ? kk.clues.neck[0] : kk.clues.hand[0]) : kk.clues.face[0], 80, '#fff'); gv.style.color = '#fff'; gv.style.opacity = 1
         say(T(kk.rv), 2200)
-      } else { img.className = 'hit'; var ht = D.HIT[c.ans]; say(T(ht && Math.random() < 0.75 ? ht : pickOf(D.SAY.hit)), 2600) }
+      } else { img.className = 'hit'; if (REACT[c.ans]) react(REACT[c.ans]); var ht = D.HIT[c.ans]; say(T(ht && Math.random() < 0.75 ? ht : pickOf(D.SAY.hit)), 2600) }
       sfx('bell', { vol: 0.7 }); sfx('coin', { vol: 0.5 })
     } else if (out.res === 'gen1') {
       say(T(D.SAY.generic1[0]), 1700); sfx('coin', { vol: 0.3 })
     } else if (out.res === 'gen2') {
       img.className = 'miss'; say(T(D.SAY.generic2[0]), 1900); sfx('slam', { vol: 0.5 })
     } else if (c.isAlien) {
-      img.className = 'rv-alien'; say(T(D.SAY.alien[0]), 2400); sfx('glass', { vol: 0.7 })
+      react('poof'); img.className = 'rv-alien'; say(T(D.SAY.alien[0]), 2400); sfx('glass', { vol: 0.7 })
     } else if (out.costumeKind) {
       img.className = 'miss'; say(T(D.SAY.costume[0]), 2000); sfx('slam', { vol: 0.5 })
     } else if (c.kind === 'human' && UR.byId(id) && UR.byId(id).kind) {
@@ -281,7 +305,8 @@
   async function afterCustomer(angry) {
     hideBubble()
     var st = api.st, e = UR.ending(st)
-    $('#custBox').className = angry ? 'storm' : 'out'; sfx(angry ? 'doorclose' : 'door', { vol: angry ? 0.9 : 0.4 })
+    var bx = $('#custBox'), keep = (bx.className.match(/x-\w+/g) || []).join(' '), ran = /x-run/.test(keep)
+    bx.className = (angry ? 'storm' : 'out') + ' ' + keep; if (!ran) sfx(angry ? 'doorclose' : 'door', { vol: angry ? 0.9 : 0.4 })
     await wait(450)
     if (e !== null) return finish(e)
     nextCustomer()
@@ -292,7 +317,7 @@
   async function finish(e) {
     var st = api.st
     save.d.ends |= (1 << e); if (st.hits > save.d.best) save.d.best = st.hits; save.w()
-    endCtx = { e: e, hits: st.hits, n: 90 + st.i, h: 90 + st.hits, misses: st.misses, tips: st.tips, portraits: api.night.customers.map(function (c) { return c.portrait }), last: api.cur }
+    endCtx = { e: e, hits: st.hits, n: BASE + st.i, h: BASE + st.hits, misses: st.misses, tips: st.tips, portraits: api.night.customers.map(function (c) { return c.portrait }), last: api.cur }
     try { Snd.loop('amb', null) } catch (x) {}
     show('end'); renderEnd(false)
   }

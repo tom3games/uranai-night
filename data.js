@@ -144,7 +144,7 @@
   var OPENING = [
     { v: 'street', t: ['この街には、百発百中の占い師がいるらしい。', 'They say this town has a fortune teller who is never wrong.', '이 동네에는 백발백중 점쟁이가 있다고 한다.'] },
     { v: 'street2', t: ['客の顔をひと目見ただけで、昨日の晩ごはんまで当てるという。', 'One look at your face, and they can name last night\'s dinner.', '손님 얼굴을 한 번 보기만 해도 어제 저녁 메뉴까지 맞힌다고 한다.'] },
-    { v: 'sign', t: ['通算 90発90中。外したところを見た者はいない。', 'Ninety for ninety. No one has ever seen a miss.', '통산 90발 90중. 틀리는 걸 본 사람은 없다.'] },
+    { v: 'sign', t: ['通算 94発94中。外したところを見た者はいない。', 'Ninety-four for ninety-four. No one has ever seen a miss.', '통산 94발 94중. 틀리는 걸 본 사람은 없다.'] },
     { v: 'you', t: ['その占い師が、あなただ。', 'That fortune teller is you.', '그 점쟁이가 바로 당신이다.'] },
     { v: 'you2', t: ['ちなみに、占いは一度も習ったことがない。', 'For the record, you have never studied fortune-telling.', '참고로, 점은 한 번도 배운 적이 없다.'] }
   ]

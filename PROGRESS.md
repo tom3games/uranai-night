@@ -14,3 +14,6 @@
   - 雪女は女性の絵だけ（logic.js SEX）
   - 動画: promo/film.mjs（種19・はじめの話→走って出ていく客→狸→怒って帰る客→早送り→宇宙人エンド・41秒）。試し撮りで流れは確認済み。絵がそろったら撮り直す
   - 残り: 180枚の生成完了→cut-clues3.py→客ごとに並べて目で確かめる（指輪の白い跡が指輪をはめていないか・服が見本と同じか）→ node verify.mjs（客ごとの絵 1008 枚の有無の検査を足した）→ commit・push → portal-ship.sh uranai-night → ad-check → film.mjs → to_drive.sh（txt つき）→ Finder
+- 2026-12-15 夜 公開済み v=7（はじめの話・一言・怒って帰る客・BGM・客ごとの手がかり1008枚）。動画はドライブ「ゲーム動画/一晩だけ占い師」
+- 次（本人が選んだ2案・未着手）: (1) 占いの答えを言った瞬間に客が大きく動く。当たり t1 号泣・t2 深いお辞儀・t3 後ずさり・t4 崩れ落ちる・t5 跳ねて目が輝く・t6 拝む・t7 跳び上がる・t8 気絶して倒れる・t9 走って出ていく。人外は今の色変え（index.html #cust.rv-*）より大きく（煙・ポンと変わる）。game.js choose() の hit の所に足す。(2) 一晩を5人に（logic.js NIGHT_N=5・人外は宇宙人＋1・仮装1・人間2、ending の hits>=7→NIGHT_N-1、gen>=4→3、RUMOR_MAX は見直し）。直す所: verify.mjs 103行の「9人」・sim.mjs の nine・index.html の説明文の「9人」・portal-content ja/uranai-night.md（5・15・31行）・portal/src/en-pages-c.mjs 1266行の Nine
+- 2026-12-15 深夜 一晩5人（宇宙人・妖怪1・仮装1・人間2。通算94発94中から）・当てた瞬間の動き（t1 号泣・t2 お辞儀・t3 後ずさり・t4 崩れ落ちる・t5 跳ねてキラキラ・t6 拝む・t7 跳び上がる・t8 気絶・t9 走って出ていく・人外はポンと煙）。verify 31/0。説明文（ja/en/ko/ru/zh-tw）も5人に

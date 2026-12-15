@@ -100,17 +100,17 @@ await t('人間の真実は手がかり5か所・人外は6か所', async () => 
   for (const o of D.TRUTHS) expect(Object.keys(o.clues).length >= 5, o.id)
   for (const o of D.KINDS) expect(Object.keys(o.clues).length === 6, o.id)
 })
-await t('夜の組み立て: 9人・人外2〜3・仮装1・宇宙人は3人目以降・1人目は人間・同じ真実が重ならない', async () => {
+await t('夜の組み立て: 5人・人外2・仮装1・宇宙人は3人目以降・1人目は人間・同じ真実が重ならない', async () => {
   let non = [0, 0, 0, 0]
   for (let s = 1; s <= 600; s++) {
     const n = UR.makeNight(s * 31), cs = n.customers
-    expect(cs.length === 9, 'len')
-    const nn = cs.filter(c => c.kind === 'non').length; expect(nn === 2 || nn === 3, 'non ' + nn); non[nn]++
+    expect(cs.length === 5, 'len')
+    const nn = cs.filter(c => c.kind === 'non').length; expect(nn === 2, 'non ' + nn); non[nn]++
     expect(cs.filter(c => c.kind === 'cosplay').length === 1, 'cos')
     expect(cs[0].kind === 'human', 'first')
     const ai = cs.findIndex(c => c.isAlien); expect(ai >= 2, 'alien pos ' + ai)
     const hum = cs.filter(c => c.kind !== 'non').map(c => c.ans); expect(new Set(hum).size === hum.length, 'dup truth')
-    expect(new Set(cs.map(c => c.portrait)).size === 9, 'dup portrait')
+    expect(new Set(cs.map(c => c.portrait)).size === 5, 'dup portrait')
     for (const c of cs) {
       expect(c.optIds.length === 4 && c.optIds.includes(c.ans), 'opts')
       const ts = Object.values(c.clues).filter(k => k.src === 'truth').length; expect(ts >= (c.kind === 'cosplay' ? 2 : 3), 'truth clues ' + ts + c.kind)
@@ -158,7 +158,7 @@ for (const lang of ['ja', 'en', 'ko']) for (const [w, h] of [[360, 640], [390, 8
   })
 }
 await t('全エンディングに到達でき、絵が出て、看板の画像が作れる', async () => {
-  const E = { perfect: 0, 'hits:7': 1, wrong: 2, generic: 3, stare: 4, alienwrong: 5 }
+  const E = { perfect: 0, 'hits:4': 1, wrong: 2, generic: 3, stare: 4, alienwrong: 5 }
   const got = {}
   for (const [pol, e] of Object.entries(E)) {
     const q = await open(browser, {}, `?seed=${300 + e}`)
@@ -190,7 +190,7 @@ await t('外すと看板の字が剥がれる・通算の数が増える', async
   const c = await q.evaluate(() => ur.cur); await tap(q, 'tell'); await q.waitForFunction(() => ur.phase === 'choose')
   const w = c.optIds.find(o => o !== c.ans && !(o[0] === 'g' && o.length === 2)); await tap(q, 'opt:' + w)
   await q.waitForFunction(() => document.querySelectorAll('#pSign span.off').length === 1, null, { timeout: 5000 })
-  expect((await q.evaluate(() => document.querySelector('#pTotal').textContent)).includes('91発90中'), 'total')
+  expect((await q.evaluate(() => document.querySelector('#pTotal').textContent)).includes('95発94中'), 'total')
   await q.context().close()
 })
 await t('誰にでも当たる言葉は2回目から外れ', async () => {
@@ -238,7 +238,7 @@ await t('客ごとの手がかりの絵（手・上半身・足元）が18人×5
   expect(miss.length === 0, miss.length + ' ' + miss.slice(0, 8).join(','))
 })
 await t('遊び方の文字・図鑑: 取ったエンディングだけ見える', async () => {
-  const q = await open(browser, {}, '?seed=301'); await play(q, 'hits:7'); await tap(q, 'again'); await tap(q, 'zukan')
+  const q = await open(browser, {}, '?seed=301'); await play(q, 'hits:4'); await tap(q, 'again'); await tap(q, 'zukan')
   const r = await q.evaluate(() => ({ n: document.querySelectorAll('#zk div:not(.lock)').length, l: document.querySelectorAll('#zk .lock').length })); expect(r.n === 1 && r.l === 5, JSON.stringify(r)); await q.context().close()
 })
 await t('結果画面に支援リンクが付く', async () => {
@@ -251,9 +251,9 @@ if (wk) await t('WebKit: タイトル→一晩→結果が通る', async () => {
   await play(q, 'wrong', 2); expect(q.errs.length === 0, q.errs.join('|'))
   expect(await q.evaluate(() => window.__muteOk()), 'muteOk'); await ctx.close()
 })
-await t('人並みの速さの bot（2か所見て決める）で、全問正解がまれに出る（sim 5〜12%）', async () => {
+await t('人並みの速さの bot（2か所見て決める）で、全問正解がときどき出る（sim 10〜30%）', async () => {
   const { execSync } = await import('node:child_process'); const o = execSync('node sim.mjs 2000', { cwd: ROOT }).toString()
-  const m = /look2\s+│ '[\d.]+'\s+│ '([\d.]+)'/.exec(o); expect(m && +m[1] >= 3 && +m[1] <= 12, 'legend% ' + (m && m[1])); return m[1]
+  const m = /look2\s+│ '[\d.]+'\s+│ '([\d.]+)'/.exec(o); expect(m && +m[1] >= 10 && +m[1] <= 30, 'legend% ' + (m && m[1])); return m[1]
 })
 await t('最後にエラーが無い', async () => { expect(p.errs.length === 0, p.errs.join('|')) })
 await browser.close(); if (wk) await wk.close(); server.kill()
