@@ -86,7 +86,7 @@ const gsrc = readFileSync(ROOT + '/game.js', 'utf8')
 const gids = new Set([...gsrc.matchAll(/^\s{4}(\w+): '</gm)].map(m => m[1]))
 await t('手がかり・台詞が3言語そろい、絵の名前が実在する', async () => {
   const all = []
-  for (const o of [...D.TRUTHS, ...D.KINDS]) { all.push(o.line); for (const [a, c] of Object.entries(o.clues)) { all.push(c.slice(1)); expect(gids.has(c[0]), 'glyph ' + c[0]) } if (o.rv) all.push(o.rv) }
+  for (const o of [...D.TRUTHS, ...D.KINDS]) { all.push(o.line); for (const [a, c] of Object.entries(o.clues)) { all.push(c.slice(1)); expect(gids.has(c[0]), 'glyph ' + c[0]) } if (o.rv) { expect(o.rv.length === 3 && Array.isArray(o.rv[0]), 'rv 3本 ' + o.id); all.push(...o.rv) } }
   for (const a of D.AREAS) for (const c of D.NEUT[a]) { all.push(c.slice(1)); expect(gids.has(c[0]), 'glyph ' + c[0]) }
   all.push(...D.GENERIC, D.COSTUME_TAG.slice(1))
   for (const k of Object.values(D.SAY)) k.forEach(x => all.push(x))

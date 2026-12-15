@@ -273,7 +273,7 @@
         var cls = { alien: 'rv-alien', kappa: 'rv-kappa', tanuki: 'rv-tanuki', kitsune: 'rv-kitsune', ghost: 'rv-ghost', yuki: 'rv-yuki', rokuro: 'rv-rokuro', robot: 'rv-robot', shini: 'rv-shini' }[kind]
         react('poof'); await wait(api.fast ? 5 : 220); img.className = cls
         var kk = UR.byId(kind); var gv = $('#glyphOver'); gv.innerHTML = gl(kk.clues.face[0] === 'eye' ? (kk.clues.hand[0] === 'hand' ? kk.clues.neck[0] : kk.clues.hand[0]) : kk.clues.face[0], 80, '#fff'); gv.style.color = '#fff'; gv.style.opacity = 1
-        say(T(kk.rv), 2200)
+        api.rvN = (api.rvN || 0) + 1; say(T(kk.rv[(api.night.seed + api.rvN) % kk.rv.length]), 3000)
       } else { img.className = 'hit'; if (REACT[c.ans]) react(REACT[c.ans]); var ht = D.HIT[c.ans]; say(T(ht && Math.random() < 0.75 ? ht : pickOf(D.SAY.hit)), 2600) }
       sfx('bell', { vol: 0.7 }); sfx('coin', { vol: 0.5 })
     } else if (out.res === 'gen1') {
@@ -298,7 +298,7 @@
     }
     renderPlayTop(); setSign($('#pSign'), st.misses); $('#pTotal').textContent = totalTxt()
     if (out.res === 'miss' || out.res === 'gen2') { var sg = $('#pSign'); sg.style.transform = 'rotate(-4deg)'; setTimeout(function () { sg.style.transform = '' }, 400) }
-    await wait(2300)
+    await wait(out.res === 'hit' && c.kind === 'non' ? 3200 : 2300)
     await afterCustomer(out.angry)
   }
   var rr = 0; function pickOf(a) { rr = (rr + 1) % a.length; return a[(api.night.seed + api.st.i + rr) % a.length] }
