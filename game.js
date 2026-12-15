@@ -127,7 +127,7 @@
     save.d.plays++; save.w()
     $('#dots').innerHTML = api.night.customers.map(function () { return '<i></i>' }).join('')
     show('play'); renderPlayTop()
-    try { Snd.init(); Snd.loop('amb', 'snd/amb.mp3', 0.22) } catch (e) {}
+    try { Snd.init(); Snd.loop('amb', 'snd/amb.mp3', 0.16); Snd.loop('bgm', 'snd/bgm.mp3', 0.42) } catch (e) {}
     nextCustomer()
   }
   function renderPlayTop() {
@@ -152,6 +152,8 @@
     await wait(500)
     api.phase = 'look'; $('#bTell').disabled = false
     renderAreas()
+    // 座った客の一言（正体や「いま」をにおわせるだけ）
+    var hi = D.HI[c.ans]; if (hi && !api.looks.length) say(T(hi), 3200)
   }
   function renderPips() {
     var n = api.looks.length, h = ''
@@ -180,7 +182,8 @@
   }
   // 見た場所の絵を真ん中に大きく出す。顔はその客本人の絵を拡大、ほかは手がかりの絵
   var zoomTimer = 0
-  function clueSrc(a, k) { if (a === 'face') return 'img/' + api.cur.portrait + '.webp'; var id = window.CLUEIMG && CLUEIMG[k.t[0]]; return id ? 'img/clue/' + id + '.webp' : '' }
+  // 手・首元・足元は、その客の服のまま描いた絵（img/clue/p/c002_p11.webp）
+  function clueSrc(a, k) { if (a === 'face') return 'img/' + api.cur.portrait + '.webp'; var id = window.CLUEIMG && CLUEIMG[k.t[0]]; if (!id) return ''; if (a === 'hand' || a === 'neck' || a === 'foot' || k.src === 'tag') return 'img/clue/p/' + id + '_' + api.cur.portrait + '.webp'; return 'img/clue/' + id + '.webp' }
   function showZoom(a) {
     var c = api.cur, k = c && c.clues[a]; if (!k) return
     var src = clueSrc(a, k), z = $('#zoom'); if (!src) return
@@ -211,7 +214,8 @@
   async function customerLeaves() {
     api.phase = 'react'; closeOpts()
     var st = api.st, c = api.cur
-    say(T(D.SAY.leave[0]), 1600); $('#cust').className = 'miss'; sfx('slam', { vol: 0.5 })
+    var mad = Math.random() < 0.5
+    say(T(mad ? D.SAY.leaveAngry[0] : D.SAY.leave[0]), 1600); $('#cust').className = mad ? 'angry' : 'miss'; sfx('slam', { vol: mad ? 0.8 : 0.5 })
     UR.leave(st, c)
     renderPlayTop(); setSign($('#pSign'), st.misses)
     await wait(1700); await afterCustomer()
@@ -246,7 +250,7 @@
         img.className = cls
         var kk = UR.byId(kind); var gv = $('#glyphOver'); gv.innerHTML = gl(kk.clues.face[0] === 'eye' ? (kk.clues.hand[0] === 'hand' ? kk.clues.neck[0] : kk.clues.hand[0]) : kk.clues.face[0], 80, '#fff'); gv.style.color = '#fff'; gv.style.opacity = 1
         say(T(kk.rv), 2200)
-      } else { img.className = 'hit'; say(T(pickOf(D.SAY.hit)), 2000) }
+      } else { img.className = 'hit'; var ht = D.HIT[c.ans]; say(T(ht && Math.random() < 0.75 ? ht : pickOf(D.SAY.hit)), 2600) }
       sfx('bell', { vol: 0.7 }); sfx('coin', { vol: 0.5 })
     } else if (out.res === 'gen1') {
       say(T(D.SAY.generic1[0]), 1700); sfx('coin', { vol: 0.3 })
@@ -256,19 +260,28 @@
       img.className = 'rv-alien'; say(T(D.SAY.alien[0]), 2400); sfx('glass', { vol: 0.7 })
     } else if (out.costumeKind) {
       img.className = 'miss'; say(T(D.SAY.costume[0]), 2000); sfx('slam', { vol: 0.5 })
+    } else if (c.kind === 'human' && UR.byId(id) && UR.byId(id).kind) {
+      img.className = 'miss'; say(T(D.SAY.human[0]), 2000); sfx('slam', { vol: 0.5 })
+    } else if (c.kind === 'non' && UR.byId(id) && !UR.byId(id).kind) {
+      img.className = 'miss'; say(T(D.SAY.nonHuman[0]), 2200); sfx('slam', { vol: 0.5 })
+    } else if (Math.random() < 0.45) {
+      // 怒って帰る
+      img.className = 'angry'; say(T(pickOf(D.SAY.angry)), 2300); sfx('slam', { vol: 0.8 }); setTimeout(function () { sfx('slam', { vol: 0.6 }) }, api.fast ? 5 : 260)
+      $('#vPlay').classList.add('quake'); setTimeout(function () { $('#vPlay').classList.remove('quake') }, 500)
+      out.angry = true
     } else {
       img.className = 'miss'; say(T(pickOf(D.SAY.miss)), 1800); sfx('slam', { vol: 0.5 })
     }
     renderPlayTop(); setSign($('#pSign'), st.misses); $('#pTotal').textContent = totalTxt()
     if (out.res === 'miss' || out.res === 'gen2') { var sg = $('#pSign'); sg.style.transform = 'rotate(-4deg)'; setTimeout(function () { sg.style.transform = '' }, 400) }
     await wait(2300)
-    await afterCustomer()
+    await afterCustomer(out.angry)
   }
   var rr = 0; function pickOf(a) { rr = (rr + 1) % a.length; return a[(api.night.seed + api.st.i + rr) % a.length] }
-  async function afterCustomer() {
+  async function afterCustomer(angry) {
     hideBubble()
     var st = api.st, e = UR.ending(st)
-    $('#custBox').className = 'out'; sfx('door', { vol: 0.4 })
+    $('#custBox').className = angry ? 'storm' : 'out'; sfx(angry ? 'doorclose' : 'door', { vol: angry ? 0.9 : 0.4 })
     await wait(450)
     if (e !== null) return finish(e)
     nextCustomer()
@@ -419,10 +432,41 @@
     var l = $('#loading'); l.style.pointerEvents = 'none'; l.style.opacity = 0; setTimeout(function () { l.remove() }, 400)
     window.__urReady = true; window.__jsUp = true
   }
+  // はじめの話（最初の1回だけ・とばせる）
+  function opening(done) {
+    var O = D.OPENING, i = -1, timer = 0, el = document.createElement('div')
+    el.id = 'op'
+    el.innerHTML = '<div class="opv" id="opStreet"><div class="bgimg"></div><svg class="bld" viewBox="0 0 360 260" preserveAspectRatio="xMidYMax slice"><path d="M0 260V70h60V30h70v60h30V50h60v40h40V20h70v240z" fill="#10081f"/><rect x="40" y="110" width="14" height="18" fill="#e8c26a" opacity=".5"/><rect x="200" y="100" width="14" height="18" fill="#e8c26a" opacity=".6"/><rect x="290" y="80" width="14" height="18" fill="#e8c26a" opacity=".4"/><rect x="110" y="120" width="70" height="140" fill="#1e1034"/><rect x="120" y="130" width="22" height="130" fill="#2a1840"/><path d="M0 240h360v20H0z" fill="#06020e"/></svg><div class="sign" id="opSign"></div></div>' +
+      '<div class="opv" id="opYou"><div class="bgimg"></div><img src="img/ft.webp" alt=""></div>' +
+      '<p id="opTxt"></p><button id="opSkip" type="button"></button><div id="opDots"></div>'
+    document.body.appendChild(el)
+    setSign($('#opSign'), 0)
+    $('#opSkip').textContent = UI('opSkip')
+    $('#opDots').innerHTML = O.map(function () { return '<i></i>' }).join('')
+    function step() {
+      clearTimeout(timer); i++
+      if (i >= O.length) return close()
+      var v = O[i].v
+      el.className = 'v-' + v
+      $('#opTxt').classList.remove('on'); void $('#opTxt').offsetWidth
+      $('#opTxt').textContent = T(O[i].t); $('#opTxt').classList.add('on')
+      var d = $('#opDots').children; for (var k = 0; k < d.length; k++) d[k].className = k <= i ? 'on' : ''
+      if (v === 'sign') sfx('bell', { vol: 0.4 }); if (v === 'you') sfx('glass', { vol: 0.5 })
+      timer = setTimeout(step, api.fast ? 20 : 3400)
+    }
+    function close() { clearTimeout(timer); el.classList.add('out'); setTimeout(function () { el.remove() }, api.fast ? 0 : 400); done() }
+    el.onclick = function (e) { if (e.target.id === 'opSkip') { i = O.length; return close() } step() }
+    api.opStep = step
+    setTimeout(step, api.fast ? 0 : 120)
+  }
   $('#bStart').onclick = function () {
     try { Snd.init() } catch (e) {}
-    if (!save.d.seen) { save.d.seen = 1; save.w(); howModal(function () { newGame() }); return }
-    newGame()
+    var go = function () {
+      if (!save.d.seen) { save.d.seen = 1; save.w(); howModal(function () { newGame() }); return }
+      newGame()
+    }
+    if (!save.d.op && !q.get('noop')) { save.d.op = 1; save.w(); opening(go); return }
+    go()
   }
   $('#bHow').onclick = function () { try { Snd.init() } catch (e) {} howModal() }
   $('#bZukan').onclick = function () { try { Snd.init() } catch (e) {} zukanModal() }

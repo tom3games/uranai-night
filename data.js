@@ -4,7 +4,7 @@
   // 見る場所（6）。g は小さな絵の名前（game.js の GLYPH）
   var AREAS = ['face', 'hand', 'neck', 'foot', 'bag', 'phone']
   var AREA_NAME = {
-    face: L(['顔', 'Face', '얼굴']), hand: L(['手', 'Hands', '손']), neck: L(['首元', 'Neck', '목']),
+    face: L(['顔', 'Face', '얼굴']), hand: L(['手', 'Hands', '손']), neck: L(['上半身', 'Upper body', '상반신']),
     foot: L(['足元', 'Feet', '발']), bag: L(['持ち物', 'Bag', '소지품']), phone: L(['スマホ', 'Phone', '폰'])
   }
   // 九つの「いま」。line は決め台詞。clues は見る場所ごとの手がかり（5か所）
@@ -87,11 +87,17 @@
   ]
   var SAY = {
     hit: [['……なんで、分かるんですか', '...how do you know that?', '……어떻게 아세요?'], ['……え。まだ何も言ってないのに', '...I have not even said anything.', '……네? 아직 아무 말도 안 했는데.'], ['……そこまで、見えるんですか', '...you can see that far?', '……거기까지 보이세요?']],
-    miss: [['……はあ。そうですか', '...hm. If you say so.', '……하아. 그렇군요.'], ['いえ、全然違います', 'No, not at all.', '아니요, 전혀 아닌데요.'], ['……帰ります', '...I am leaving.', '……가 볼게요.']],
+    miss: [['……はあ。そうですか', '...hm. If you say so.', '……하아. 그렇군요.'], ['いえ、全然違います', 'No, not at all.', '아니요, 전혀 아닌데요.'], ['……帰ります', '...I am leaving.', '……가 볼게요.'], ['……占い師さん、今日お疲れですか', '...are you tired today?', '……점쟁이님, 오늘 피곤하세요?'], ['それ、さっきの客の話じゃないですか', 'Wasn\'t that about the last customer?', '그거 아까 손님 얘기 아니에요?'], ['……お代、半分でいいですか', '...can I pay half?', '……복채 반만 내도 돼요?']],
     warn: [['……なに見てるんですか', '...what are you looking at?', '……뭘 보시는 거예요?']],
     leave: [['もういいです。失礼します', 'That is enough. Excuse me.', '됐어요. 실례하겠습니다.']],
     generic1: [['……まあ、そうですね', '...well, I suppose so.', '……뭐, 그렇긴 하죠.']],
     generic2: [['それ、誰にでも言えますよね', 'You could say that to anyone.', '그건 아무한테나 할 수 있는 말이죠.']],
+    // 外れて怒って帰る客（バカゲーの見せ場）
+    angry: [['金返してください！！', 'I want my money back!!', '돈 돌려주세요!!'], ['二度と来ません！　口コミに星ひとつ付けときます！', 'Never again! One star review!', '다신 안 와요! 별점 하나 줄 거예요!'], ['こっちは真剣なんですよ！！（机を叩いて帰る）', 'I came here in earnest!! (slams the table and leaves)', '저는 진지하다고요!! (책상을 치고 나감)'], ['……水晶、割っていいですか', '...may I smash your crystal ball?', '……수정구슬, 깨도 될까요?']],
+    leaveAngry: [['じろじろ見ないでください！　通報しますよ！', 'Stop staring! I\'m calling the police!', '빤히 보지 마세요! 신고할 거예요!']],
+    // 外れの時の追加（バカゲーの真顔のツッコミ）
+    human: [['……え。私、たぶん人間ですけど', '...um. I am probably human, though.', '……네? 저 아마 사람인데요.']],
+    nonHuman: [['……ふふ。人間の悩みって、そういう感じなんですね', '...heh. So that is what human problems look like.', '……후후. 인간의 고민은 그런 거군요.']],
     alien: [['あなた、明日いいことありますよ', 'Good things await you tomorrow.', '당신, 내일 좋은 일이 있을 거예요.']]
   }
   var ENDING = [
@@ -131,7 +137,49 @@
     tag: '#一晩だけ占い師',
     loading: ['占いの館を、開けています', 'Opening the parlor', '점집을 여는 중'],
     secret: ['？？？', '???', '???'],
-    skip: ['タップで飛ばす', 'Tap to skip', '탭하면 건너뜀']
+    skip: ['タップで飛ばす', 'Tap to skip', '탭하면 건너뜀'],
+    opSkip: ['とばす ›', 'Skip ›', '건너뛰기 ›']
   }
-  window.D = { L: L, AREAS: AREAS, AREA_NAME: AREA_NAME, TRUTHS: TRUTHS, ALIEN: ALIEN, NEUT: NEUT, GENERIC: GENERIC, SAY: SAY, ENDING: ENDING, SIGN: SIGN, SIGN_LEGEND: SIGN_LEGEND, UI: UI }
+  // はじめの話（最初の1回だけ）。伝説の口調で、説明しすぎない
+  var OPENING = [
+    { v: 'street', t: ['この街には、百発百中の占い師がいるらしい。', 'They say this town has a fortune teller who is never wrong.', '이 동네에는 백발백중 점쟁이가 있다고 한다.'] },
+    { v: 'street2', t: ['客の顔をひと目見ただけで、昨日の晩ごはんまで当てるという。', 'One look at your face, and they can name last night\'s dinner.', '손님 얼굴을 한 번 보기만 해도 어제 저녁 메뉴까지 맞힌다고 한다.'] },
+    { v: 'sign', t: ['通算 90発90中。外したところを見た者はいない。', 'Ninety for ninety. No one has ever seen a miss.', '통산 90발 90중. 틀리는 걸 본 사람은 없다.'] },
+    { v: 'you', t: ['その占い師が、あなただ。', 'That fortune teller is you.', '그 점쟁이가 바로 당신이다.'] },
+    { v: 'you2', t: ['ちなみに、占いは一度も習ったことがない。', 'For the record, you have never studied fortune-telling.', '참고로, 점은 한 번도 배운 적이 없다.'] }
+  ]
+  // 客が座った時の一言（正体や「いま」をにおわせるだけ。答えの言葉は入れない）。仮装の客は本当の「いま」の一言
+  // 当てた時の客の一言（「いま」ごと）。大げさに崩れる
+  var HIT = {
+    t1: ['……（号泣）元カレの名前までは、当てないでくださいね', '...(sobbing) Please don\'t guess my ex\'s name too.', '……(오열) 전 남친 이름까지는 맞히지 마세요.'],
+    t2: ['……入社三日目なの、会社の人にもバレてないのに', '...it\'s my third day. Even my coworkers can\'t tell.', '……입사 3일째인 거 회사 사람들도 모르는데.'],
+    t3: ['……こわ。まだ住所変更もしてないのに', '...creepy. I haven\'t even changed my address yet.', '……무서워. 아직 주소 변경도 안 했는데.'],
+    t4: ['……分かってもらえた。延長します。あと二十分しかないけど', '...you get it. I\'ll extend. I only have twenty minutes left.', '……알아주시네요. 연장할게요. 20분밖에 없지만.'],
+    t5: ['……誰にも言ってない夢です。今日からあなたと二人だけの秘密です', '...nobody knows that dream. It\'s our secret now.', '……아무한테도 말 안 한 꿈이에요. 오늘부터 우리 둘만의 비밀이에요.'],
+    t6: ['……受かったら、この看板に名前を彫ってください', '...if I pass, carve my name into your sign.', '……붙으면 이 간판에 제 이름 새겨 주세요.'],
+    t7: ['……空港から直で来たの、なんで分かるんですか', '...how do you know I came straight from the airport?', '……공항에서 바로 온 거 어떻게 아세요?'],
+    t8: ['……やめます。今日で。あなたの前で誓います', '...I\'m quitting. Today. I swear it before you.', '……끊을게요. 오늘부로. 당신 앞에서 맹세해요.'],
+    t9: ['……今から渡してきます！（走って出ていく）', '...I\'m going to give it to them right now! (runs out)', '……지금 바로 건네고 올게요! (뛰어나감)']
+  }
+  var HI = {
+    t1: ['……今日、本当は別の予定があったんです', '...I actually had other plans today.', '……오늘 원래는 다른 약속이 있었어요.'],
+    t2: ['明日も早いので、手短にお願いします', 'I have an early start tomorrow, so please keep it short.', '내일도 일찍 나가야 해서 짧게 부탁드려요.'],
+    t3: ['この辺り、まだ道がよく分からなくて', 'I still don\'t know my way around here.', '이 근처는 아직 길을 잘 몰라서요.'],
+    t4: ['三十分で帰らないといけないんです', 'I have to be home in thirty minutes.', '30분 안에 돌아가야 해요.'],
+    t5: ['ここに来たこと、誰にも言わないでくださいね', 'Please don\'t tell anyone I came here.', '여기 온 거, 아무한테도 말하지 마세요.'],
+    t6: ['……今週だけは、運を落としたくないんです', '...this is one week I can\'t afford bad luck.', '……이번 주만큼은 운이 나빠지면 안 돼요.'],
+    t7: ['この街の夜って、こんなに静かでしたっけ', 'Was this town always this quiet at night?', '이 동네 밤이 원래 이렇게 조용했나요?'],
+    t8: ['……手持ち無沙汰で、つい来ちゃいました', '...my hands needed something to do, so here I am.', '……손이 심심해서 그만 와 버렸어요.'],
+    t9: ['ちょっとだけ、背中を押してほしくて', 'I just need a little push.', '조금만 등을 떠밀어 주셨으면 해서요.'],
+    alien: ['こんばんは。ここが、地上で一番当たる店ですね', 'Good evening. Is this the most accurate shop on the surface?', '안녕하세요. 여기가 지상에서 제일 잘 맞히는 가게죠?'],
+    kappa: ['すみません、先にお水を一杯いただけますか', 'Sorry, could I have a glass of water first?', '죄송한데, 먼저 물 한 잔 주실 수 있나요?'],
+    tanuki: ['お代は、これで足りますかね', 'Will this cover the fee?', '복채는 이걸로 될까요?'],
+    kitsune: ['この辺り、油揚げのいい匂いがしますね', 'Something smells like fried tofu around here.', '이 근처, 유부 냄새가 좋네요.'],
+    ghost: ['……今夜、私に気づいたのはあなたが初めてです', '...you are the first to notice me tonight.', '……오늘 밤 저를 알아본 건 당신이 처음이에요.'],
+    yuki: ['暖房、少し弱めてもらえます？', 'Could you turn the heater down a little?', '난방 좀 약하게 해 주실래요?'],
+    rokuro: ['夜は、目線が高くなるたちでして', 'At night, I tend to see things from higher up.', '밤이 되면 시선이 높아지는 편이라서요.'],
+    robot: ['充電……いえ、相談しに来ました', 'I came to charge... I mean, to consult.', '충전…… 아니, 상담하러 왔어요.'],
+    shini: ['念のため、お名前を確認させてください', 'Just to be safe, may I confirm your name?', '혹시 모르니 성함 좀 확인할게요.']
+  }
+  window.D = { L: L, AREAS: AREAS, AREA_NAME: AREA_NAME, TRUTHS: TRUTHS, ALIEN: ALIEN, NEUT: NEUT, GENERIC: GENERIC, SAY: SAY, ENDING: ENDING, SIGN: SIGN, SIGN_LEGEND: SIGN_LEGEND, UI: UI, OPENING: OPENING, HI: HI, HIT: HIT }
 })()

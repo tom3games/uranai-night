@@ -25,7 +25,7 @@ async function open(browser, opts = {}, qs = '') {
   p.on('console', m => { if (m.type() === 'error' && !/fonts\.|ERR_FAILED|ERR_INTERNET/.test(m.text())) p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|googletagmanager/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
   await p.goto(URL0 + qs); await p.waitForFunction(() => window.__urReady, null, { timeout: 10000 })
-  await p.evaluate(() => { ur.fast = true; ur.save.d.seen = 1 })
+  await p.evaluate(() => { ur.fast = true; ur.save.d.seen = 1; ur.save.d.op = 1 })
   return p
 }
 const tap = async (p, name) => { if (name.startsWith('opt:')) await p.waitForTimeout(380); const r = await p.evaluate(n => ur.xy(n), name); if (!r) throw new Error('no ' + name); await p.mouse.click(r.x, r.y) }
@@ -220,6 +220,23 @@ await t('音: ミュートのまま鳴らす操作をして無音のまま', asy
   const q = await open(browser); await tap(q, 'start'); await waitLook(q); await tap(q, 'area:face'); await q.waitForTimeout(100)
   expect(await q.evaluate(() => window.__muteOk()), 'muteOk'); await q.context().close()
 })
+await t('はじめの話: 初回だけ5枚・押すと進む・2回目は出ない・客が座ると一言', async () => {
+  const q = await open(browser, {}, '?seed=19'); await q.evaluate(() => { ur.save.d.op = 0; ur.fast = false })
+  await tap(q, 'start'); await q.waitForSelector('#op'); const n = await q.evaluate(() => document.querySelectorAll('#opDots i').length); expect(n === 5, 'dots ' + n)
+  for (let i = 0; i < 5; i++) { await q.waitForTimeout(250); await q.click('#op') }
+  await q.waitForFunction(() => !document.getElementById('op') && ur.phase === 'look', null, { timeout: 8000 })
+  const hi = await q.evaluate(() => document.getElementById('bubble').classList.contains('show') && document.getElementById('bubTxt').textContent)
+  expect(hi && hi.length > 4, 'greeting ' + hi)
+  expect(await q.evaluate(() => ur.save.d.op === 1), 'op saved'); await q.context().close()
+})
+await t('客ごとの手がかりの絵（手・上半身・足元）が18人×56種すべてある', async () => {
+  const fs = await import('node:fs'); const vm = await import('node:vm'); const sb = {}; sb.window = sb; vm.createContext(sb)
+  for (const f of ['data.js', 'kinds.js', 'logic.js', 'clueimg.js']) vm.runInContext(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'), sb)
+  const miss = []; const ports = Object.keys(sb.UR.SEX)
+  const clues = []; for (const o of sb.D.TRUTHS.concat(sb.D.KINDS, [{ clues: sb.D.NEUT }])) for (const a of ['hand', 'neck', 'foot']) { const v = o.clues[a]; if (!v) continue; for (const c of (Array.isArray(v[0]) ? v : [v])) clues.push(c[1]) }
+  for (const t of new Set(clues)) { const id = sb.CLUEIMG[t]; if (!id) { miss.push('noid ' + t); continue } for (const pp of ports) if (!fs.existsSync(new URL(`./img/clue/p/${id}_${pp}.webp`, import.meta.url))) miss.push(id + '_' + pp) }
+  expect(miss.length === 0, miss.length + ' ' + miss.slice(0, 8).join(','))
+})
 await t('遊び方の文字・図鑑: 取ったエンディングだけ見える', async () => {
   const q = await open(browser, {}, '?seed=301'); await play(q, 'hits:7'); await tap(q, 'again'); await tap(q, 'zukan')
   const r = await q.evaluate(() => ({ n: document.querySelectorAll('#zk div:not(.lock)').length, l: document.querySelectorAll('#zk .lock').length })); expect(r.n === 1 && r.l === 5, JSON.stringify(r)); await q.context().close()
@@ -230,7 +247,7 @@ await t('結果画面に支援リンクが付く', async () => {
 if (wk) await t('WebKit: タイトル→一晩→結果が通る', async () => {
   const ctx = await wk.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' }); await muteContext(ctx)
   const q = await ctx.newPage(); q.errs = []; q.on('pageerror', e => q.errs.push(e.message))
-  await q.goto(URL0 + '?seed=303'); await q.waitForFunction(() => window.__urReady, null, { timeout: 10000 }); await q.evaluate(() => { ur.fast = true; ur.save.d.seen = 1 })
+  await q.goto(URL0 + '?seed=303'); await q.waitForFunction(() => window.__urReady, null, { timeout: 10000 }); await q.evaluate(() => { ur.fast = true; ur.save.d.seen = 1; ur.save.d.op = 1 })
   await play(q, 'wrong', 2); expect(q.errs.length === 0, q.errs.join('|'))
   expect(await q.evaluate(() => window.__muteOk()), 'muteOk'); await ctx.close()
 })

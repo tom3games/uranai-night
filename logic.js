@@ -4,6 +4,8 @@
   function rng(seed) { var a = seed >>> 0; return function () { a += 0x6D2B79F5; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t } return a }
   function pick(a, r) { return a[Math.floor(r() * a.length)] }
+  // 客の絵の性別（手・首元・足元の手がかりの絵をこれに合わせる）
+  var SEX = { p01: 'f', p02: 'm', p03: 'f', p04: 'm', p05: 'f', p06: 'm', p07: 'f', p08: 'm', p09: 'f', p10: 'm', p11: 'f', p12: 'm', p13: 'f', p14: 'm', p15: 'm', p16: 'f', a1: 'f', a2: 'm' }
   function byId(id) { for (var i = 0; i < D.TRUTHS.length; i++) if (D.TRUTHS[i].id === id) return D.TRUTHS[i]; for (var k = 0; k < D.KINDS.length; k++) if (D.KINDS[k].id === id) return D.KINDS[k]; return null }
   var lineOf = function (id) { return byId(id).line }
 
@@ -74,6 +76,8 @@
         c.optIds = [tid, decoyId, R]
       } else if (x.k === 'non') {
         var dId = pick(humanIds, r), R2 = r() < 0.2 ? pick(D.KINDS.filter(function (k) { return k.id !== x.id }), r).id : pick(humanIds.filter(function (i) { return i !== dId }), r)
+        // 雪女は女の人の絵に化ける
+        if (x.id === 'yuki') { for (var fj = pi; fj < pHum.length; fj++) if (SEX['p' + ('0' + pHum[fj]).slice(-2)] === 'f') { var tmp = pHum[pi]; pHum[pi] = pHum[fj]; pHum[fj] = tmp; break } }
         c = buildCustomer('non', { tid: x.id, decoyId: dId, portrait: x.id === 'alien' ? 'a' + pAl[0] : 'p' + ('0' + pHum[pi++]).slice(-2) }, r)
         c.optIds = [x.id, dId, R2]
       } else {
@@ -123,7 +127,7 @@
     if (st.gen >= 4) return 3
     return 2
   }
-  var UR = { rng: rng, shuffle: shuffle, byId: byId, lineOf: lineOf, makeNight: makeNight, newState: newState, look: look, tell: tell, leave: leave, ending: ending, NIGHT_N: NIGHT_N, WARN_AT: WARN_AT, LEAVE_AT: LEAVE_AT, RUMOR_MAX: RUMOR_MAX }
+  var UR = { SEX: SEX, rng: rng, shuffle: shuffle, byId: byId, lineOf: lineOf, makeNight: makeNight, newState: newState, look: look, tell: tell, leave: leave, ending: ending, NIGHT_N: NIGHT_N, WARN_AT: WARN_AT, LEAVE_AT: LEAVE_AT, RUMOR_MAX: RUMOR_MAX }
   if (typeof window !== 'undefined') window.UR = UR
   if (typeof module !== 'undefined') module.exports = UR
 })()
