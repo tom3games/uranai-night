@@ -3,3 +3,4 @@
 - data.js kinds.js(人外8種・仮装)書き終え。次 logic.js sim。人外追加の指示を企画書に追記済
 - 絵(img/ p01-16 a1 a2 bg)・音・data/kinds/logic/sim(look2 伝説5%)・index/game.js 初版できてスクショ確認。次: verify.mjs(通し・全エンド・3言語・3サイズ)、og、公開、横丁、広告
 - verify 通過近い・og.png作成。次: 目視(終わり6枚)・commit・公開・横丁登録・ad-check・ko/en目視
+- 2026-12-15 公開・横丁登録・ad-check全ok・シート追記済み

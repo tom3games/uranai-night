@@ -160,17 +160,17 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
 .peelc{display:flex;flex-direction:column;align-items:center;gap:14px}
 .peelc .sign{font-size:clamp(46px,16vw,72px)}
 /* 百発九十九中の演出 */
-#cine{position:absolute;inset:0;background:#06020e;overflow:hidden}
+#cine{position:absolute;inset:0;background:#06020e;overflow:hidden;container-type:size}
 #cine .st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .8s}
 #cine .st.on{opacity:1}
-#orb{width:62%;max-width:260px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9c9ff,#6b4bd0 55%,#1d0d4a);box-shadow:0 0 60px #8e6cff;display:flex;align-items:center;justify-content:center;animation:glow 1.6s ease-in-out infinite}
+#orb{width:62%;width:min(62%,260px,78cqh);max-width:260px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9c9ff,#6b4bd0 55%,#1d0d4a);box-shadow:0 0 60px #8e6cff;display:flex;align-items:center;justify-content:center;animation:glow 1.6s ease-in-out infinite}
 #orb svg{width:62%;height:62%;overflow:visible}
 #orb .crack{stroke:#ff4a3a;stroke-width:3;fill:none;stroke-dasharray:160;stroke-dashoffset:160;filter:drop-shadow(0 0 5px #ff2a1a)}
 #orb.go .crack{animation:crack 2s .6s forwards}
 @keyframes crack{to{stroke-dashoffset:0}}
 #orb.go{animation:orbred 2.6s forwards}
 @keyframes orbred{to{box-shadow:0 0 90px #ff3a2a;filter:hue-rotate(-40deg)}}
-#fig{position:absolute;bottom:14%;left:-30%;width:34%;transition:left 2.4s ease-in}
+#fig{position:absolute;bottom:14%;left:-30%;width:34%;width:min(34%,44cqh);transition:left 2.4s ease-in}
 #fig.go{left:112%}
 #fig svg{width:100%;height:auto;animation:walk .5s ease-in-out infinite alternate}
 @keyframes walk{to{transform:translateY(-4px) rotate(2deg)}}
