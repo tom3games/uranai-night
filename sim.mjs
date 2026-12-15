@@ -1,0 +1,54 @@
+// 遊び方ごとの bot を何夜も回す。node sim.mjs [夜数]
+import vm from 'node:vm'
+import fs from 'node:fs'
+const sb = { console }; sb.window = sb; vm.createContext(sb)
+for (const f of ['data.js', 'kinds.js', 'logic.js']) vm.runInContext(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'), sb)
+const { UR, D } = sb
+const N = +process.argv[2] || 4000
+// 見えた手がかりから、各選択肢の支持を数える。人間と同じく「手がかりは何を指すか」を知っている
+function support(c, seen, id) {
+  let s = 0
+  const tagSeen = seen.some(a => c.clues[a].src === 'tag')
+  for (const a of seen) { const k = c.clues[a]; if (k.tid === id) { if (tagSeen && k.src === 'decoy') continue; s++ } }
+  return s
+}
+function bot(policy, r) {
+  return (st, c) => {
+    const looks = []
+    let leftEarly = false
+    const k = policy.looks
+    const areas = UR.shuffle(D.AREAS, r)
+    const seen = []
+    for (let i = 0; i < k; i++) { if (policy.adaptive && i === 2) { const sc = c.optIds.filter(o => !(o[0] === 'g' && o.length === 2)).map(o => support(c, seen, o)).sort((a, b) => b - a); if (sc[0] >= 2 && sc[0] > sc[1]) break }
+      const res = UR.look(st, c, looks, areas[i]); seen.push(areas[i]); if (res === 'leave') { leftEarly = true; break } }
+    if (leftEarly) { UR.leave(st, c); return }
+    let pickId
+    const specific = c.optIds.filter(o => !(o[0] === 'g' && o.length === 2))
+    if (policy.generic) pickId = c.optIds.find(o => o[0] === 'g' && o.length === 2)
+    else {
+      const sc = specific.map(o => ({ o, s: support(c, seen, o) + r() * 0.01 }))
+      sc.sort((a, b) => b.s - a.s)
+      if (sc[0].s < 0.5 && policy.safeIfBlank) pickId = c.optIds.find(o => o[0] === 'g' && o.length === 2)
+      else pickId = sc[0].o
+    }
+    UR.tell(st, c, looks, pickId)
+  }
+}
+const policies = {
+  look1: { looks: 1 }, look2: { looks: 2 }, look3: { looks: 3 }, look4: { looks: 4 }, look0: { looks: 0 },
+  adaptive: { looks: 3, adaptive: true }, look2safe: { looks: 2, safeIfBlank: true }, generic: { looks: 0, generic: true }
+}
+const out = {}
+for (const [name, p] of Object.entries(policies)) {
+  const hist = [0, 0, 0, 0, 0, 0]; let hits = 0, nights = 0, nine = 0, rumor = 0
+  for (let n = 0; n < N; n++) {
+    const night = UR.makeNight(1000 + n * 7919), r = UR.rng(n + 5)
+    const st = UR.newState(), b = bot(p, r)
+    for (const c of night.customers) { if (st.end !== null) break; b(st, c) }
+    const e = UR.ending(st) ?? 2
+    hist[e]++; hits += st.hits; nights++; if (st.hits === 9) nine++
+  }
+  out[name] = { 'avgHits': (hits / nights).toFixed(2), 'legend%': (hist[0] / nights * 100).toFixed(1), 'end%': hist.map(x => (x / nights * 100).toFixed(0)).join('/') }
+}
+console.log('ending% = 伝説/評判/剥がれ/検証/見すぎ/宇宙人')
+console.table(out)

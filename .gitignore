@@ -1,0 +1,7 @@
+node_modules
+.DS_Store
+shots/
+_dbg.mjs
+art/prompts/
+_dbg.mjs
+shot.mjs

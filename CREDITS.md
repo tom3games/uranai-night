@@ -1,0 +1,12 @@
+- snd/ding1.mp3: Bell dings/chimes / PWL / CC0
+- snd/ding3.mp3: Bell dings/chimes / PWL / CC0
+- snd/glass1.mp3: 100 CC0 SFX #2 / rubberduck / CC0
+- snd/glass2.mp3: 100 CC0 SFX #2 / rubberduck / CC0
+- snd/door.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/doorclose.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/paper.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/slam.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/coin.mp3: Coin Drop / Vinrax / CC0
+- snd/amb.mp3: 100 CC0 SFX #2 / rubberduck / CC0
+- snd/bell.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/tick.mp3: Interface Sounds / Kenney / CC0
