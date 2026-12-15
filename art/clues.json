@@ -1,0 +1,828 @@
+[
+ {
+  "id": "c001",
+  "owner": "t1",
+  "area": "face",
+  "ja": "目の下が、赤く腫れている",
+  "en": "The skin under the eyes is red and swollen."
+ },
+ {
+  "id": "c002",
+  "owner": "t1",
+  "area": "hand",
+  "ja": "左の薬指に、白い跡",
+  "en": "A pale band on the left ring finger."
+ },
+ {
+  "id": "c003",
+  "owner": "t1",
+  "area": "neck",
+  "ja": "ペアの首飾りを、外した跡",
+  "en": "A mark where a matching necklace came off."
+ },
+ {
+  "id": "c004",
+  "owner": "t1",
+  "area": "bag",
+  "ja": "鞄に、ペアお守りの片方だけ",
+  "en": "Only half of a matching charm on the bag."
+ },
+ {
+  "id": "c005",
+  "owner": "t1",
+  "area": "phone",
+  "ja": "待ち受けが、真っ黒",
+  "en": "The wallpaper is solid black."
+ },
+ {
+  "id": "c006",
+  "owner": "t2",
+  "area": "face",
+  "ja": "まだ、表情が少しこわばっている",
+  "en": "The face is still a little stiff."
+ },
+ {
+  "id": "c007",
+  "owner": "t2",
+  "area": "neck",
+  "ja": "首に、新品の社員証の紐",
+  "en": "A brand-new staff ID lanyard."
+ },
+ {
+  "id": "c008",
+  "owner": "t2",
+  "area": "foot",
+  "ja": "ぴかぴかで硬そうな革靴",
+  "en": "Shiny, stiff leather shoes."
+ },
+ {
+  "id": "c009",
+  "owner": "t2",
+  "area": "bag",
+  "ja": "鞄に、折り目のない配布資料",
+  "en": "Uncreased handouts in the bag."
+ },
+ {
+  "id": "c010",
+  "owner": "t2",
+  "area": "phone",
+  "ja": "スマホに、初日の集合時間のメモ",
+  "en": "A note of the first-day meeting time."
+ },
+ {
+  "id": "c011",
+  "owner": "t3",
+  "area": "hand",
+  "ja": "指に、段ボールで切った絆創膏",
+  "en": "A bandage from a cardboard cut."
+ },
+ {
+  "id": "c012",
+  "owner": "t3",
+  "area": "neck",
+  "ja": "首筋が、うっすら日焼けしている",
+  "en": "A faint tan on the back of the neck."
+ },
+ {
+  "id": "c013",
+  "owner": "t3",
+  "area": "foot",
+  "ja": "靴底に、養生テープの切れ端",
+  "en": "A scrap of masking tape on the sole."
+ },
+ {
+  "id": "c014",
+  "owner": "t3",
+  "area": "bag",
+  "ja": "鞄の鍵が、ひとつ増えている",
+  "en": "One more key on the key ring."
+ },
+ {
+  "id": "c015",
+  "owner": "t3",
+  "area": "phone",
+  "ja": "地図アプリが、知らない町を開いている",
+  "en": "A map app open on an unfamiliar town."
+ },
+ {
+  "id": "c016",
+  "owner": "t4",
+  "area": "face",
+  "ja": "目の下に、深い影",
+  "en": "Deep shadows under the eyes."
+ },
+ {
+  "id": "c017",
+  "owner": "t4",
+  "area": "hand",
+  "ja": "爪が、深く切りそろえてある",
+  "en": "Nails cut short and close."
+ },
+ {
+  "id": "c018",
+  "owner": "t4",
+  "area": "neck",
+  "ja": "肩に、小さな手のような跡",
+  "en": "A small handprint-like smudge on the shoulder."
+ },
+ {
+  "id": "c019",
+  "owner": "t4",
+  "area": "bag",
+  "ja": "鞄に、薬の袋とおもちゃが同居",
+  "en": "Medicine and a toy share the bag."
+ },
+ {
+  "id": "c020",
+  "owner": "t4",
+  "area": "phone",
+  "ja": "通知が、病院と学校ばかり",
+  "en": "Notifications only from a clinic and a school."
+ },
+ {
+  "id": "c021",
+  "owner": "t5",
+  "area": "face",
+  "ja": "目だけが、妙に光っている",
+  "en": "The eyes alone are oddly bright."
+ },
+ {
+  "id": "c022",
+  "owner": "t5",
+  "area": "hand",
+  "ja": "指先に、絵の具とインクの汚れ",
+  "en": "Paint and ink on the fingertips."
+ },
+ {
+  "id": "c023",
+  "owner": "t5",
+  "area": "neck",
+  "ja": "首に、ヘッドホンの跡",
+  "en": "A headphone mark around the neck."
+ },
+ {
+  "id": "c024",
+  "owner": "t5",
+  "area": "bag",
+  "ja": "鞄に、角の折れた原稿",
+  "en": "A manuscript with bent corners."
+ },
+ {
+  "id": "c025",
+  "owner": "t5",
+  "area": "phone",
+  "ja": "待ち受けが、誰かの舞台の写真",
+  "en": "The wallpaper is a photo of someone on stage."
+ },
+ {
+  "id": "c026",
+  "owner": "t6",
+  "area": "face",
+  "ja": "口の中で、何かを唱え続けている",
+  "en": "The lips keep reciting something silently."
+ },
+ {
+  "id": "c027",
+  "owner": "t6",
+  "area": "hand",
+  "ja": "手のひらに、赤ペンの字",
+  "en": "Red pen writing on the palm."
+ },
+ {
+  "id": "c028",
+  "owner": "t6",
+  "area": "neck",
+  "ja": "結び目を、何度もやり直した形",
+  "en": "A knot retied again and again."
+ },
+ {
+  "id": "c029",
+  "owner": "t6",
+  "area": "bag",
+  "ja": "鞄に、付箋だらけの本",
+  "en": "A book bristling with sticky notes."
+ },
+ {
+  "id": "c030",
+  "owner": "t6",
+  "area": "phone",
+  "ja": "スマホが、タイマー画面のまま",
+  "en": "The phone is stuck on a timer screen."
+ },
+ {
+  "id": "c031",
+  "owner": "t7",
+  "area": "face",
+  "ja": "頬だけ、くっきり日焼けしている",
+  "en": "A sharp tan on the cheeks only."
+ },
+ {
+  "id": "c032",
+  "owner": "t7",
+  "area": "hand",
+  "ja": "手首に、旅先で巻いたミサンガ",
+  "en": "A bracelet tied on a trip."
+ },
+ {
+  "id": "c033",
+  "owner": "t7",
+  "area": "foot",
+  "ja": "靴の底に、細かい砂",
+  "en": "Fine sand in the soles."
+ },
+ {
+  "id": "c034",
+  "owner": "t7",
+  "area": "bag",
+  "ja": "鞄に、見慣れない国の小銭",
+  "en": "Coins from an unfamiliar country."
+ },
+ {
+  "id": "c035",
+  "owner": "t7",
+  "area": "phone",
+  "ja": "待ち受けが、海と空だけ",
+  "en": "The wallpaper is only sea and sky."
+ },
+ {
+  "id": "c036",
+  "owner": "t8",
+  "area": "face",
+  "ja": "口が、さみしそうに動いている",
+  "en": "The mouth keeps moving, restless."
+ },
+ {
+  "id": "c037",
+  "owner": "t8",
+  "area": "hand",
+  "ja": "指が、何かを探して動いている",
+  "en": "The fingers keep searching for something."
+ },
+ {
+  "id": "c038",
+  "owner": "t8",
+  "area": "neck",
+  "ja": "腕に、小さな丸い貼り薬",
+  "en": "A small round patch on the arm."
+ },
+ {
+  "id": "c039",
+  "owner": "t8",
+  "area": "bag",
+  "ja": "鞄に、ガムとあめが山盛り",
+  "en": "Piles of gum and candy in the bag."
+ },
+ {
+  "id": "c040",
+  "owner": "t8",
+  "area": "phone",
+  "ja": "待ち受けが、「あと◯日」の数字",
+  "en": "The wallpaper is a countdown number."
+ },
+ {
+  "id": "c041",
+  "owner": "t9",
+  "area": "face",
+  "ja": "何度も、入口のほうを見ている",
+  "en": "Keeps glancing toward the entrance."
+ },
+ {
+  "id": "c042",
+  "owner": "t9",
+  "area": "hand",
+  "ja": "小さな箱を、握っては離している",
+  "en": "Gripping and releasing a small box."
+ },
+ {
+  "id": "c043",
+  "owner": "t9",
+  "area": "neck",
+  "ja": "首元から、真新しい香水の匂い",
+  "en": "The scent of fresh perfume at the neck."
+ },
+ {
+  "id": "c044",
+  "owner": "t9",
+  "area": "bag",
+  "ja": "鞄の口から、包装紙の端",
+  "en": "A corner of wrapping paper out of the bag."
+ },
+ {
+  "id": "c045",
+  "owner": "t9",
+  "area": "phone",
+  "ja": "書きかけのメッセージが、いくつも残る",
+  "en": "Several unfinished messages left in drafts."
+ },
+ {
+  "id": "c046",
+  "owner": "alien",
+  "area": "face",
+  "ja": "耳の後ろに、細い継ぎ目",
+  "en": "A thin seam behind the ear."
+ },
+ {
+  "id": "c047",
+  "owner": "alien",
+  "area": "hand",
+  "ja": "指の関節が、ひとつ多い",
+  "en": "One extra joint in each finger."
+ },
+ {
+  "id": "c048",
+  "owner": "alien",
+  "area": "neck",
+  "ja": "首に、脈が見えない",
+  "en": "No pulse shows at the neck."
+ },
+ {
+  "id": "c049",
+  "owner": "alien",
+  "area": "foot",
+  "ja": "靴が、左右で形が違う",
+  "en": "The two shoes have different shapes."
+ },
+ {
+  "id": "c050",
+  "owner": "alien",
+  "area": "bag",
+  "ja": "財布に、地球の通貨の両替表",
+  "en": "An exchange table for Earth money in the wallet."
+ },
+ {
+  "id": "c051",
+  "owner": "alien",
+  "area": "phone",
+  "ja": "待ち受けが、青い星",
+  "en": "The wallpaper is a blue planet."
+ },
+ {
+  "id": "c052",
+  "owner": "kappa",
+  "area": "face",
+  "ja": "頭のてっぺんが、妙にしっとり",
+  "en": "The crown of the head is oddly damp."
+ },
+ {
+  "id": "c053",
+  "owner": "kappa",
+  "area": "hand",
+  "ja": "指の間に、薄い膜",
+  "en": "A thin web between the fingers."
+ },
+ {
+  "id": "c054",
+  "owner": "kappa",
+  "area": "neck",
+  "ja": "背中が、甲羅のように膨らんでいる",
+  "en": "The back bulges like a shell."
+ },
+ {
+  "id": "c055",
+  "owner": "kappa",
+  "area": "foot",
+  "ja": "足元に、小さな水たまり",
+  "en": "A small puddle at the feet."
+ },
+ {
+  "id": "c056",
+  "owner": "kappa",
+  "area": "bag",
+  "ja": "鞄に、きゅうりが一本",
+  "en": "One cucumber in the bag."
+ },
+ {
+  "id": "c057",
+  "owner": "kappa",
+  "area": "phone",
+  "ja": "待ち受けが、川の写真",
+  "en": "The wallpaper is a photo of a river."
+ },
+ {
+  "id": "c058",
+  "owner": "tanuki",
+  "area": "face",
+  "ja": "耳が、少し丸くて毛深い",
+  "en": "Ears a little round and furry."
+ },
+ {
+  "id": "c059",
+  "owner": "tanuki",
+  "area": "hand",
+  "ja": "指の腹に、肉球のような跡",
+  "en": "Pad-like marks on the fingertips."
+ },
+ {
+  "id": "c060",
+  "owner": "tanuki",
+  "area": "neck",
+  "ja": "腰の後ろに、尻尾の影",
+  "en": "The shadow of a tail behind the waist."
+ },
+ {
+  "id": "c061",
+  "owner": "tanuki",
+  "area": "foot",
+  "ja": "足音が、ぽんぽこと軽い",
+  "en": "Footsteps that go pon-poko, light."
+ },
+ {
+  "id": "c062",
+  "owner": "tanuki",
+  "area": "bag",
+  "ja": "鞄に、葉っぱのお札が一枚",
+  "en": "A leaf banknote in the bag."
+ },
+ {
+  "id": "c063",
+  "owner": "tanuki",
+  "area": "phone",
+  "ja": "待ち受けが、お腹の写真",
+  "en": "The wallpaper is a photo of a round belly."
+ },
+ {
+  "id": "c064",
+  "owner": "kitsune",
+  "area": "face",
+  "ja": "目が、すっと吊り上がっている",
+  "en": "The eyes slant sharply upward."
+ },
+ {
+  "id": "c065",
+  "owner": "kitsune",
+  "area": "hand",
+  "ja": "指先に、金色の毛が一本",
+  "en": "One golden hair on the fingertip."
+ },
+ {
+  "id": "c066",
+  "owner": "kitsune",
+  "area": "neck",
+  "ja": "首筋に、ふさふさの毛",
+  "en": "Fluffy fur at the nape."
+ },
+ {
+  "id": "c067",
+  "owner": "kitsune",
+  "area": "foot",
+  "ja": "足元の影が、狐の形に見える",
+  "en": "The shadow at the feet looks like a fox."
+ },
+ {
+  "id": "c068",
+  "owner": "kitsune",
+  "area": "bag",
+  "ja": "鞄から、油揚げの匂い",
+  "en": "The bag smells of fried tofu."
+ },
+ {
+  "id": "c069",
+  "owner": "kitsune",
+  "area": "phone",
+  "ja": "待ち受けが、赤い鳥居",
+  "en": "The wallpaper is a red torii gate."
+ },
+ {
+  "id": "c070",
+  "owner": "ghost",
+  "area": "face",
+  "ja": "顔色が、青白いというより透けている",
+  "en": "The face is not pale so much as see-through."
+ },
+ {
+  "id": "c071",
+  "owner": "ghost",
+  "area": "hand",
+  "ja": "手が、冷たいのを通り越している",
+  "en": "The hands are past merely cold."
+ },
+ {
+  "id": "c072",
+  "owner": "ghost",
+  "area": "neck",
+  "ja": "首に、触れても気配がない",
+  "en": "No presence at the neck."
+ },
+ {
+  "id": "c073",
+  "owner": "ghost",
+  "area": "foot",
+  "ja": "足元が、うっすら薄い",
+  "en": "The feet are faintly thin."
+ },
+ {
+  "id": "c074",
+  "owner": "ghost",
+  "area": "bag",
+  "ja": "鞄に、お線香の匂い",
+  "en": "The bag smells of incense."
+ },
+ {
+  "id": "c075",
+  "owner": "ghost",
+  "area": "phone",
+  "ja": "スマホの電波が、一本も立たない",
+  "en": "Not a single bar of signal."
+ },
+ {
+  "id": "c076",
+  "owner": "yuki",
+  "area": "face",
+  "ja": "息が、白く凍っている",
+  "en": "The breath freezes white."
+ },
+ {
+  "id": "c077",
+  "owner": "yuki",
+  "area": "hand",
+  "ja": "渡したおしぼりが、凍った",
+  "en": "The hot towel handed over has frozen."
+ },
+ {
+  "id": "c078",
+  "owner": "yuki",
+  "area": "neck",
+  "ja": "首筋に、霜がついている",
+  "en": "Frost at the nape."
+ },
+ {
+  "id": "c079",
+  "owner": "yuki",
+  "area": "foot",
+  "ja": "足元に、薄い氷が張っている",
+  "en": "A thin ice under the feet."
+ },
+ {
+  "id": "c080",
+  "owner": "yuki",
+  "area": "bag",
+  "ja": "鞄から、冷気が漏れている",
+  "en": "Cold air leaks from the bag."
+ },
+ {
+  "id": "c081",
+  "owner": "yuki",
+  "area": "phone",
+  "ja": "スマホの画面が、結露している",
+  "en": "Condensation on the phone screen."
+ },
+ {
+  "id": "c082",
+  "owner": "rokuro",
+  "area": "face",
+  "ja": "首の長さが、どうも合わない",
+  "en": "The neck length does not quite fit."
+ },
+ {
+  "id": "c083",
+  "owner": "rokuro",
+  "area": "hand",
+  "ja": "襟元の布が、やけに余っている",
+  "en": "Excess fabric bunches at the collar."
+ },
+ {
+  "id": "c084",
+  "owner": "rokuro",
+  "area": "neck",
+  "ja": "首のあたりに、折りたたんだような襟",
+  "en": "A collar that looks folded up many times."
+ },
+ {
+  "id": "c085",
+  "owner": "rokuro",
+  "area": "foot",
+  "ja": "足元の影だけ、背が高い",
+  "en": "Only the shadow at the feet is tall."
+ },
+ {
+  "id": "c086",
+  "owner": "rokuro",
+  "area": "bag",
+  "ja": "鞄に、長いマフラーが三本",
+  "en": "Three long scarves in the bag."
+ },
+ {
+  "id": "c087",
+  "owner": "rokuro",
+  "area": "phone",
+  "ja": "待ち受けが、自分の後頭部",
+  "en": "The wallpaper is the back of their own head."
+ },
+ {
+  "id": "c088",
+  "owner": "robot",
+  "area": "face",
+  "ja": "まばたきが、規則正しすぎる",
+  "en": "Blinks at perfectly regular intervals."
+ },
+ {
+  "id": "c089",
+  "owner": "robot",
+  "area": "hand",
+  "ja": "指の付け根に、小さなネジ",
+  "en": "A tiny screw at the base of a finger."
+ },
+ {
+  "id": "c090",
+  "owner": "robot",
+  "area": "neck",
+  "ja": "首の後ろに、充電口",
+  "en": "A charging port at the back of the neck."
+ },
+ {
+  "id": "c091",
+  "owner": "robot",
+  "area": "foot",
+  "ja": "足音が、毎回おなじ間隔",
+  "en": "Footsteps at exactly the same interval."
+ },
+ {
+  "id": "c092",
+  "owner": "robot",
+  "area": "bag",
+  "ja": "鞄に、太い充電ケーブル",
+  "en": "A thick charging cable in the bag."
+ },
+ {
+  "id": "c093",
+  "owner": "robot",
+  "area": "phone",
+  "ja": "待ち受けが、設計図",
+  "en": "The wallpaper is a blueprint."
+ },
+ {
+  "id": "c094",
+  "owner": "shini",
+  "area": "face",
+  "ja": "目の下が、暗い穴のよう",
+  "en": "The area under the eyes is like dark pits."
+ },
+ {
+  "id": "c095",
+  "owner": "shini",
+  "area": "hand",
+  "ja": "手帳に、今夜の客の名前が並ぶ",
+  "en": "A notebook lists the names of tonight's customers."
+ },
+ {
+  "id": "c096",
+  "owner": "shini",
+  "area": "neck",
+  "ja": "首に、小さな鎌の飾り",
+  "en": "A tiny scythe charm at the neck."
+ },
+ {
+  "id": "c097",
+  "owner": "shini",
+  "area": "foot",
+  "ja": "足元から、冷たい風",
+  "en": "A cold draft from the feet."
+ },
+ {
+  "id": "c098",
+  "owner": "shini",
+  "area": "bag",
+  "ja": "鞄に、砂時計が三つ",
+  "en": "Three hourglasses in the bag."
+ },
+ {
+  "id": "c099",
+  "owner": "shini",
+  "area": "phone",
+  "ja": "待ち受けが、砂の落ちる時計",
+  "en": "The wallpaper is a clock of falling sand."
+ },
+ {
+  "id": "c100",
+  "owner": "neutral",
+  "area": "face",
+  "ja": "とくに目につく所はない",
+  "en": "Nothing stands out."
+ },
+ {
+  "id": "c101",
+  "owner": "neutral",
+  "area": "face",
+  "ja": "眉が、きれいに整っている",
+  "en": "Neatly shaped eyebrows."
+ },
+ {
+  "id": "c102",
+  "owner": "neutral",
+  "area": "face",
+  "ja": "まばたきが、少し多い",
+  "en": "Blinks a little often."
+ },
+ {
+  "id": "c103",
+  "owner": "neutral",
+  "area": "hand",
+  "ja": "手は、冷たそう",
+  "en": "The hands look cold."
+ },
+ {
+  "id": "c104",
+  "owner": "neutral",
+  "area": "hand",
+  "ja": "爪の形が、きれい",
+  "en": "Nicely shaped nails."
+ },
+ {
+  "id": "c105",
+  "owner": "neutral",
+  "area": "hand",
+  "ja": "手は、膝の上に置いたまま",
+  "en": "The hands stay in the lap."
+ },
+ {
+  "id": "c106",
+  "owner": "neutral",
+  "area": "neck",
+  "ja": "襟元は、きちんとしている",
+  "en": "The collar is tidy."
+ },
+ {
+  "id": "c107",
+  "owner": "neutral",
+  "area": "neck",
+  "ja": "首が、少し固くなっている",
+  "en": "The neck looks stiff."
+ },
+ {
+  "id": "c108",
+  "owner": "neutral",
+  "area": "neck",
+  "ja": "ほくろが、ひとつある",
+  "en": "There is one mole."
+ },
+ {
+  "id": "c109",
+  "owner": "neutral",
+  "area": "foot",
+  "ja": "靴は、ごく普通",
+  "en": "Perfectly ordinary shoes."
+ },
+ {
+  "id": "c110",
+  "owner": "neutral",
+  "area": "foot",
+  "ja": "靴は、少しくたびれている",
+  "en": "Shoes a little worn."
+ },
+ {
+  "id": "c111",
+  "owner": "neutral",
+  "area": "foot",
+  "ja": "靴紐は、ほどけていない",
+  "en": "The laces are tied."
+ },
+ {
+  "id": "c112",
+  "owner": "neutral",
+  "area": "bag",
+  "ja": "鞄は、ごく普通の大きさ",
+  "en": "An ordinary-sized bag."
+ },
+ {
+  "id": "c113",
+  "owner": "neutral",
+  "area": "bag",
+  "ja": "鞄は、口が閉じたまま",
+  "en": "The bag stays closed."
+ },
+ {
+  "id": "c114",
+  "owner": "neutral",
+  "area": "bag",
+  "ja": "鞄を、膝に抱えている",
+  "en": "Hugging the bag on the lap."
+ },
+ {
+  "id": "c115",
+  "owner": "neutral",
+  "area": "phone",
+  "ja": "スマホは、伏せたまま",
+  "en": "The phone lies face down."
+ },
+ {
+  "id": "c116",
+  "owner": "neutral",
+  "area": "phone",
+  "ja": "スマホは、電源が切れている",
+  "en": "The phone is switched off."
+ },
+ {
+  "id": "c117",
+  "owner": "neutral",
+  "area": "phone",
+  "ja": "画面は、ホームのまま",
+  "en": "The screen is on the home page."
+ },
+ {
+  "id": "c118",
+  "owner": "costume",
+  "area": "hand",
+  "ja": "袖口から、衣装の値札が覗く",
+  "en": "A costume price tag peeks from the sleeve."
+ }
+]

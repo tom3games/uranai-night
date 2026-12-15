@@ -144,7 +144,7 @@
     var c = api.night.customers[st.i]; api.cur = c; api.looks = []; api.shown = {}
     var box = $('#custBox'), img = $('#cust')
     box.className = 'in0'; img.className = ''; $('#glyphOver').style.opacity = 0; hideBubble()
-    img.src = 'img/' + c.portrait + '.webp'
+    img.src = 'img/' + c.portrait + '.webp'; hideZoom(); preloadClues(c)
     renderAreas(); renderCards(); renderPips(); renderPlayTop(); closeOpts()
     $('#bTell').disabled = true
     await wait(260); sfx('door', { vol: 0.5 })
@@ -172,11 +172,25 @@
     if (!c) { $('#cards').innerHTML = ''; return }
     api.looks.forEach(function (a) {
       var k = c.clues[a]
-      h += '<div class="card">' + gl(k.g, 24) + '<div><b>' + T(D.AREA_NAME[a]) + '</b>' + T(k.t) + '</div></div>'
+      h += '<div class="card" data-a="' + a + '">' + gl(k.g, 24) + '<div><b>' + T(D.AREA_NAME[a]) + '</b>' + T(k.t) + '</div></div>'
     })
     if (!api.looks.length && api.st.i === 0) h = '<div id="guide">' + UI('lookFirst') + '</div>'
     $('#cards').innerHTML = h
+    $('#cards').querySelectorAll('.card[data-a]').forEach(function (el) { el.onclick = function () { if (api.phase === 'look') showZoom(el.dataset.a) } })
   }
+  // 見た場所の絵を真ん中に大きく出す。顔はその客本人の絵を拡大、ほかは手がかりの絵
+  var zoomTimer = 0
+  function clueSrc(a, k) { if (a === 'face') return 'img/' + api.cur.portrait + '.webp'; var id = window.CLUEIMG && CLUEIMG[k.t[0]]; return id ? 'img/clue/' + id + '.webp' : '' }
+  function showZoom(a) {
+    var c = api.cur, k = c && c.clues[a]; if (!k) return
+    var src = clueSrc(a, k), z = $('#zoom'); if (!src) return
+    z.style.backgroundImage = 'url(' + src + ')'; z.className = a === 'face' ? 'face' : ''
+    z.querySelector('p').textContent = T(k.t); z.setAttribute('aria-label', T(k.t))
+    void z.offsetWidth; z.classList.add('on')
+    clearTimeout(zoomTimer); zoomTimer = setTimeout(hideZoom, api.fast ? 20 : 2200)
+  }
+  function hideZoom() { clearTimeout(zoomTimer); $('#zoom').classList.remove('on') }
+  function preloadClues(c) { D.AREAS.forEach(function (a) { var k = c.clues[a]; if (k && a !== 'face') { var s = clueSrc(a, k); if (s) (new Image()).src = s } }) }
   var bubTimer = 0
   function say(txt, ms) {
     $('#bubTxt').textContent = txt; $('#bubble').classList.add('show')
@@ -189,7 +203,7 @@
     var r = UR.look(st, c, api.looks, a)
     if (r === null) return
     sfx('ding', { vol: 0.45 })
-    renderAreas(); renderCards(); renderPips()
+    renderAreas(); renderCards(); renderPips(); showZoom(a)
     if (r === 'warn') { say(T(D.SAY.warn[0]), 1800); sfx('tick', { vol: 0.8 }) }
     if (r === 'leave') customerLeaves()
     if (st.end !== null && r !== 'leave') { /* 通報は返事のあとに */ }
@@ -204,7 +218,7 @@
   }
   function openOpts() {
     if (api.phase !== 'look') return
-    api.phase = 'choose'; renderOpts(); $('#opts').classList.add('show'); sfx('glass', { vol: 0.5 })
+    api.phase = 'choose'; hideZoom(); renderOpts(); $('#opts').classList.add('show'); sfx('glass', { vol: 0.5 })
   }
   function closeOpts() { $('#opts').classList.remove('show') }
   function optText(id) {
@@ -413,6 +427,7 @@
   $('#bHow').onclick = function () { try { Snd.init() } catch (e) {} howModal() }
   $('#bZukan').onclick = function () { try { Snd.init() } catch (e) {} zukanModal() }
   $('#bTell').onclick = openOpts
+  $('#zoom').onclick = hideZoom
   $('#bAgain').onclick = function () { if (api.cineEnd) cineTimers.forEach(clearTimeout); show('title'); $('#bZukan').textContent = UI('zukan', { k: countBits(save.d.ends) }) }
   $('#bShare').onclick = share
   $('#modal').onclick = function (e) { if (e.target === $('#modal')) closeModal() }
