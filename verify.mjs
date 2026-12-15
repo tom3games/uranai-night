@@ -208,9 +208,12 @@ await t('見すぎると警戒され、4回目で客が帰る', async () => {
   await q.context().close()
 })
 await t('言語メニュー: ja→en→ko と選べて保存される', async () => {
-  const q = await open(browser); await tap(q, 'lang'); await tap(q, 'lang:en'); expect((await q.evaluate(() => document.querySelector('#bStart').textContent)) === 'Open the Shop', 'en')
-  await tap(q, 'lang'); await tap(q, 'lang:ko'); expect((await q.evaluate(() => document.querySelector('#bStart').textContent)) === '가게 문 열기', 'ko')
-  expect((await q.evaluate(() => localStorage.getItem('ur_lang'))) === 'ko', 'save'); await q.context().close()
+  // 読み込み表示が消えた後に押す（消えた #loadTxt を書いて切り替えが止まっていた・2026-12-15）
+  const pickLang = async (q, l, txt) => { await tap(q, 'lang'); await q.waitForSelector('#langMenu [data-l="' + l + '"]', { state: 'visible' }); await q.waitForTimeout(300); await tap(q, 'lang:' + l)
+    return q.waitForFunction(t => document.querySelector('#bStart').textContent === t, txt, { timeout: 3000 }).then(() => true, () => false) }
+  const q = await open(browser); await q.waitForTimeout(800); expect(await pickLang(q, 'en', 'Open the Shop'), 'en')
+  expect(await pickLang(q, 'ko', '가게 문 열기'), 'ko')
+  expect((await q.evaluate(() => localStorage.getItem('ur_lang'))) === 'ko', 'save'); expect(!q.errs.length, q.errs.join('|')); await q.context().close()
 })
 await t('遊ぶ画面に言語ボタンが出ない・結果に家ボタン等が無い', async () => {
   const q = await open(browser); await tap(q, 'start'); await waitLook(q)

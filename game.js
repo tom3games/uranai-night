@@ -103,7 +103,7 @@
   function applyLang() {
     document.documentElement.lang = lang
     $('#langCur').textContent = lang === 'ko' ? '한국' : lang.toUpperCase()
-    $('#loadTxt').textContent = UI('loading')
+    var lt = $('#loadTxt'); if (lt) lt.textContent = UI('loading') // 読み込み表示は起動後に消える
     $('#tTitle').textContent = UI('title'); $('#tSub').textContent = UI('sub')
     $('#bStart').textContent = UI('start'); $('#bHow').textContent = UI('how')
     $('#bAgain').textContent = UI('again'); $('#bTell').textContent = UI('tell')
