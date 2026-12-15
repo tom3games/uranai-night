@@ -396,7 +396,7 @@
   async function boot() {
     Snd.def(SNDDEF)
     applyLang()
-    var imgs = ['bg'].concat(['p01', 'p02', 'a1']).map(function (n) { return 'img/' + n + '.webp' })
+    var imgs = ['bg'].concat(['p01', 'p02', 'a1', 'ft']).map(function (n) { return 'img/' + n + '.webp' })
     var done = 0, bar = $('#loadBar i')
     await Promise.all(imgs.map(function (u) { return new Promise(function (r) { var im = new Image(); im.onload = im.onerror = function () { done++; bar.style.width = (done / imgs.length * 100) + '%'; r() }; im.src = u }) }))
     // 残りの絵は裏で読む
