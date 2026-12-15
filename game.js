@@ -391,6 +391,7 @@
     if (!el && name.indexOf('opt:') === 0) el = '#opts [data-o="' + name.slice(4) + '"]'
     if (!el && name.indexOf('lang:') === 0) el = '#langMenu [data-l="' + name.slice(5) + '"]'
     var e = $(el); if (!e) return null
+    if (name.indexOf('opt:') === 0) e.scrollIntoView({ block: 'nearest' })
     var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
   }
   async function boot() {
