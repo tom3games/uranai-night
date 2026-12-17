@@ -63,7 +63,7 @@ async function play(p, policy, lookN = 0) {
     }
     if ((await p.evaluate(() => ur.phase)) !== 'look') { await p.waitForFunction(() => ur.phase !== 'react', null, { timeout: 8000 }); k++; continue }
     await tap(p, 'tell'); await p.waitForFunction(() => ur.phase === 'choose')
-    const gen = c.opts.find(o => o[0] === 'g' && o.length === 2), wrong = c.opts.find(o => o !== c.ans && !(o[0] === 'g' && o.length === 2))
+    const gen = c.opts.find(o => o[0] === 'g' && o.length === 2), wrong = c.opts.find(o => o !== c.ans && o !== 'r:' + c.ans && !(o[0] === 'g' && o.length === 2))
     let pick = c.ans
     if (policy === 'generic') pick = c.alien ? c.ans : gen
     else if (policy === 'wrong') pick = c.alien ? c.ans : wrong
@@ -80,7 +80,7 @@ const browser = await chromium.launch(MUTE_LAUNCH)
 
 // ---- データ ----
 const sb = {}; sb.window = sb; vm.createContext(sb)
-for (const f of ['data.js', 'kinds.js', 'logic.js']) vm.runInContext(readFileSync(ROOT + '/' + f, 'utf8'), sb)
+for (const f of ['data.js', 'kinds.js', 'rude.js', 'logic.js']) vm.runInContext(readFileSync(ROOT + '/' + f, 'utf8'), sb)
 const { D, UR } = sb
 const gsrc = readFileSync(ROOT + '/game.js', 'utf8')
 const gids = new Set([...gsrc.matchAll(/^\s{4}(\w+): '</gm)].map(m => m[1]))
@@ -90,6 +90,8 @@ await t('手がかり・台詞が3言語そろい、絵の名前が実在する'
   for (const a of D.AREAS) for (const c of D.NEUT[a]) { all.push(c.slice(1)); expect(gids.has(c[0]), 'glyph ' + c[0]) }
   all.push(...D.GENERIC, D.COSTUME_TAG.slice(1))
   for (const k of Object.values(D.SAY)) k.forEach(x => all.push(x))
+  all.push(...Object.values(D.RUDE), ...Object.values(D.FURY), ...D.THANKS, ...D.INSULT, ...Object.values(D.RUDE_TAG))
+  for (const t of D.TRUTHS) { expect(D.RUDE[t.id] && D.FURY[t.id], 'rude/fury ' + t.id) }
   for (const x of all) expect(x.length === 3 && x.every(s => s && s.length), 'missing ' + JSON.stringify(x))
   for (const x of all) expect(!/[ぁ-んァ-ヶ一-龠]/.test(x[2]) , 'ko に日本語 ' + x[2])
   for (const x of all) expect(!/[぀-ヿ]/.test(x[1]), 'en に日本語 ' + x[1])
@@ -122,12 +124,81 @@ await t('夜の組み立て: 5人・人外2・仮装1・宇宙人は3人目以�
   }
   return non
 })
+await t('デリカシーのない答え: 人間と仮装の客だけに出る・4択のまま・正体の違う客には出ない・夜の並びは変わらない', async () => {
+  let withRude = 0, total = 0, ansR = 0, decR = 0
+  for (let s = 1; s <= 600; s++) {
+    const n = UR.makeNight(s * 31)
+    for (const c of n.customers) {
+      total++
+      expect(c.optIds.length === 4 && c.optIds.includes(c.ans) || c.rudeId, 'opts')
+      expect(c.optIds.length === 4, 'len4')
+      const rs = c.optIds.filter(o => o.slice(0, 2) === 'r:'); expect(rs.length <= 1, 'one rude')
+      if (c.kind === 'non') expect(rs.length === 0, 'non has rude')
+      if (rs.length) { withRude++; expect(D.RUDE[rs[0].slice(2)], 'rude text'); if (rs[0] === 'r:' + c.ans) ansR++; else decR++ }
+      expect(new Set(c.optIds).size === 4, 'dup opt')
+    }
+  }
+  const a = JSON.stringify(UR.makeNight(7).customers.map(c => [c.ans, c.portrait])); expect(a.length > 10, 'ok')
+  return { withRude, total, ansR, decR }
+})
+await t('デリカシーのない答えの判定: 図星は当たり・見すぎで切れやすい・外せば強く怒る・全部図星切れだと百発百中にならない', async () => {
+  const mk = () => ({ ans: 't1', kind: 'human', touchRoll: 0.5, isAlien: false, decoyId: 't2' })
+  let st = UR.newState(), c = mk(); let o = UR.tell(st, c, ['face'], 'r:t1')
+  expect(o.res === 'hit' && o.rude === 'thanks' && st.thanks === 1 && st.tips === 5000, 'thanks ' + JSON.stringify(o))
+  st = UR.newState(); o = UR.tell(st, c, ['face', 'hand', 'neck'], 'r:t1'); expect(o.rude === 'fury' && st.fury === 1 && st.tips === 0 && st.hits === 1 && st.rumor === 1, 'fury')
+  st = UR.newState(); st.tips = 3000; o = UR.tell(st, c, ['face', 'hand', 'neck'], 'r:t2'); expect(o.res === 'miss' && o.rude === 'insult' && st.misses === 1 && st.tips === 2000 && st.rumor === 1, 'insult')
+  st = UR.newState(); st.rumor = 2; c.touchRoll = 0.9; o = UR.tell(st, c, ['face', 'hand', 'neck'], 'r:t1'); expect(o.rude === 'thanks' && st.rumor === 1, 'thanks eases rumor')
+  st = UR.newState(); for (let i = 0; i < 5; i++) { st.hits++; st.i++ } st.fury = 1; expect(UR.ending(st) === 0, 'legend even with fury')
+})
+for (const lang of ['ja', 'en', 'ko']) for (const [w, h] of [[360, 640], [390, 844]]) {
+  await t(`デリカシーのない答え 画面 ${lang} ${w}x${h}: 選択肢が収まり、図星で切れる・泣いて感謝・外して怒る が全部出て、はみ出さない`, async () => {
+    for (const mode of ['fury', 'thanks', 'insult']) {
+      const q = await open(browser, { viewport: { width: w, height: h }, locale: lang === 'ko' ? 'ko-KR' : lang === 'en' ? 'en-US' : 'ja-JP' }, `?lang=${lang}&seed=77`)
+      await tap(q, 'start'); await waitLook(q)
+      await q.evaluate(() => { window.__lg = []; const rec = () => window.__lg.push([document.getElementById('cust').className, document.getElementById('bubTxt').textContent, document.getElementById('custBox').className]); for (const [id, o] of [['cust', { attributes: true }], ['bubTxt', { childList: true, characterData: true, subtree: true }], ['custBox', { attributes: true }]]) new MutationObserver(rec).observe(document.getElementById(id), o) })
+      const info = await q.evaluate(m => { const c = ur.cur; const rid = m === 'insult' ? 'r:' + (c.ans === 't2' ? 't3' : 't2') : 'r:' + c.ans
+        c.touchRoll = m === 'fury' ? 0 : 0.99
+        const i = c.optIds.findIndex(o => o !== c.ans && !(o[0] === 'g' && o.length === 2)); c.optIds[i] = rid; return { rid, ans: c.ans } }, mode)
+      if (mode === 'fury') { await tap(q, 'area:face') }
+      await tap(q, 'tell'); await q.waitForFunction(() => ur.phase === 'choose'); await q.waitForTimeout(400)
+      const ob = await q.evaluate(() => [...document.querySelectorAll('.oBtn')].map(e => [e.scrollHeight - e.clientHeight, Math.round(e.getBoundingClientRect().bottom), innerHeight, e.classList.contains('rude')]))
+      expect(ob.every(x => x[0] <= 1 && x[1] <= x[2]), 'opt ' + JSON.stringify(ob)); expect(ob.filter(x => x[3]).length === 1, 'rude btn')
+      await tap(q, 'opt:' + info.rid)
+      await q.waitForFunction(() => ur.st.i === 1 || ur.phase !== 'react', null, { timeout: 5000 })
+      await q.waitForFunction(() => ur.st.i === 1 && ur.phase === 'look', null, { timeout: 8000 })
+      const L = await q.evaluate(() => window.__lg), li = lang === 'ja' ? 0 : lang === 'en' ? 1 : 2
+      const r = { st: await q.evaluate(() => [ur.st.thanks, ur.st.fury, ur.st.insult, ur.st.tips, ur.st.hits, ur.st.misses]) }
+      const hasBub = txt => L.some(x => x[1] === txt), hasCls = c => L.some(x => x[0] === c), hasBox = c => L.some(x => x[2].includes(c))
+      if (mode === 'fury') { expect(hasCls('fury') && hasBox('x-furious') && hasBox('storm') && r.st[1] === 1 && r.st[4] === 1 && r.st[3] === 0, 'fury ' + JSON.stringify(r)); expect(hasBub(D.FURY[info.ans][li]), 'fury bub') }
+      if (mode === 'thanks') { expect(hasCls('hit') && !hasCls('fury') && r.st[0] === 1 && r.st[3] === 5000, 'thanks ' + JSON.stringify(r)); expect(D.THANKS.some(x => hasBub(x[li])), 'thanks bub') }
+      if (mode === 'insult') { expect(hasCls('fury') && hasBox('storm') && r.st[2] === 1 && r.st[5] === 1, 'insult ' + JSON.stringify(r)); expect(D.INSULT.some(x => hasBub(x[li])), 'insult bub') }
+      await q.waitForTimeout(900); const f = await fit(q); expect(f.over.filter(x => !/^oB/.test(x)).length === 0, 'fit ' + f.over); const o = await overflow(q); expect(o.bad.length === 0, 'ovf ' + o.bad)
+      if (mode === 'fury') expect(await q.evaluate(() => ur.furyN >= 1), 'furyN')
+      expect(q.errs.length === 0, q.errs.join('|')); await q.context().close()
+    }
+  })
+}
+await t('図星で切れた客が続くと評判が落ちて「言いすぎ」で終わり、結果に「怒らせる占い師」の一言が出る', async () => {
+  const q = await open(browser, {}, '?seed=321'); await tap(q, 'start'); await q.evaluate(() => { ur.st.fury = 1 })
+  for (let i = 0; i < 5; i++) {
+    await q.waitForFunction(() => ur.phase === 'look' || ur.phase === 'end', null, { timeout: 8000 }); if ((await q.evaluate(() => ur.phase)) === 'end') break
+    for (const a of ['face', 'hand', 'neck']) { if ((await q.evaluate(() => ur.phase)) === 'look') await tap(q, 'area:' + a) }
+    if ((await q.evaluate(() => ur.phase)) !== 'look') { await q.waitForFunction(() => ur.phase !== 'react', null, { timeout: 8000 }); continue }
+    const id = await q.evaluate(() => { const c = ur.cur; if (!c.isAlien && c.kind !== 'non') { c.touchRoll = 0; const j = c.optIds.findIndex(o => o !== c.ans && !(o[0] === 'g' && o.length === 2)); c.optIds[j] = 'r:' + c.ans; return 'r:' + c.ans } return c.ans })
+    await tap(q, 'tell'); await q.waitForFunction(() => ur.phase === 'choose')
+    await tap(q, 'opt:' + id); await q.waitForFunction(() => ur.phase !== 'react', null, { timeout: 8000 })
+  }
+  await q.waitForFunction(() => ur.phase === 'end', null, { timeout: 8000 })
+  const r = await q.evaluate(() => ({ t: document.getElementById('endTitle').textContent, tag: document.getElementById('endRude').textContent, vis: getComputedStyle(document.getElementById('endRude')).display }))
+  expect(r.tag.length > 3 && r.vis !== 'none' && r.t.includes('ENDING 5') && r.t.includes('言いすぎ'), JSON.stringify(r))
+  const f = await fit(q); expect(f.over.length === 0, 'fit ' + f.over); expect(q.errs.length === 0, q.errs.join('|')); await q.context().close()
+})
 await t('くじ: 同じ種は同じ夜・違う種は違う夜', async () => {
   const a = JSON.stringify(UR.makeNight(7)), b = JSON.stringify(UR.makeNight(7)), c = JSON.stringify(UR.makeNight(8)); expect(a === b && a !== c, 'seed')
 })
 const mod = r => r
 await t('コード: 後読み正規表現が無い・art/ を読まない・../ の参照が無い', async () => {
-  for (const f of ['game.js', 'logic.js', 'data.js', 'kinds.js', 'index.html']) { const s = readFileSync(ROOT + '/' + f, 'utf8'); expect(!/\(\?<[=!]/.test(s), f + ' lookbehind'); expect(!/['"]\.\.\//.test(s), f + ' ../') }
+  for (const f of ['game.js', 'logic.js', 'data.js', 'kinds.js', 'rude.js', 'index.html']) { const s = readFileSync(ROOT + '/' + f, 'utf8'); expect(!/\(\?<[=!]/.test(s), f + ' lookbehind'); expect(!/['"]\.\.\//.test(s), f + ' ../') }
   expect(!new RegExp(Buffer.from('dG1rNG1lbnx0b21va2l8YW5kb3VtaXp1a2k=', 'base64').toString(), 'i').test(readdirSync(ROOT).map(f => /\.(js|html|md|mjs)$/.test(f) && f !== 'verify.mjs' && f !== 'live.mjs' && !f.startsWith('_') && f !== 'shot.mjs' ? readFileSync(ROOT + '/' + f, 'utf8') : '').join('')), '個人名')
 })
 
@@ -188,7 +259,7 @@ await t('百発九十九中: 看板の文字と行列が出る。説明の文は
 await t('外すと看板の字が剥がれる・通算の数が増える', async () => {
   const q = await open(browser, {}, '?seed=5'); await tap(q, 'start'); await waitLook(q)
   const c = await q.evaluate(() => ur.cur); await tap(q, 'tell'); await q.waitForFunction(() => ur.phase === 'choose')
-  const w = c.optIds.find(o => o !== c.ans && !(o[0] === 'g' && o.length === 2)); await tap(q, 'opt:' + w)
+  const w = c.optIds.find(o => o !== c.ans && o !== 'r:' + c.ans && !(o[0] === 'g' && o.length === 2)); await tap(q, 'opt:' + w)
   await q.waitForFunction(() => document.querySelectorAll('#pSign span.off').length === 1, null, { timeout: 5000 })
   expect((await q.evaluate(() => document.querySelector('#pTotal').textContent)).includes('95発94中'), 'total')
   await q.context().close()
@@ -234,7 +305,7 @@ await t('はじめの話: 初回だけ5枚・押すと進む・2回目は出な�
 })
 await t('客ごとの手がかりの絵（手・上半身・足元）が18人×56種すべてある', async () => {
   const fs = await import('node:fs'); const vm = await import('node:vm'); const sb = {}; sb.window = sb; vm.createContext(sb)
-  for (const f of ['data.js', 'kinds.js', 'logic.js', 'clueimg.js']) vm.runInContext(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'), sb)
+  for (const f of ['data.js', 'kinds.js', 'rude.js', 'logic.js', 'clueimg.js']) vm.runInContext(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'), sb)
   const miss = []; const ports = Object.keys(sb.UR.SEX)
   const clues = []; for (const o of sb.D.TRUTHS.concat(sb.D.KINDS, [{ clues: sb.D.NEUT }])) for (const a of ['hand', 'neck', 'foot']) { const v = o.clues[a]; if (!v) continue; for (const c of (Array.isArray(v[0]) ? v : [v])) clues.push(c[1]) }
   for (const t of new Set(clues)) { const id = sb.CLUEIMG[t]; if (!id) { miss.push('noid ' + t); continue } for (const pp of ports) if (!fs.existsSync(new URL(`./img/clue/p/${id}_${pp}.webp`, import.meta.url))) miss.push(id + '_' + pp) }
@@ -256,7 +327,13 @@ if (wk) await t('WebKit: タイトル→一晩→結果が通る', async () => {
 })
 await t('人並みの速さの bot（2か所見て決める）で、全問正解がときどき出る（sim 10〜30%）', async () => {
   const { execSync } = await import('node:child_process'); const o = execSync('node sim.mjs 2000', { cwd: ROOT }).toString()
-  const m = /look2\s+│ '[\d.]+'\s+│ '([\d.]+)'/.exec(o); expect(m && +m[1] >= 10 && +m[1] <= 30, 'legend% ' + (m && m[1])); return m[1]
+  const m = /look2\s+│ '[\d.]+'\s+│ \d+\s+│ '[^']+'\s+│ '([\d.]+)'/.exec(o); expect(m && +m[1] >= 10 && +m[1] <= 30, 'legend% ' + (m && m[1])); return m[1]
+})
+await t('sim: デリカシーのない答えを「いつも」選ぶより、読める時だけ選ぶほうが良い（稼ぎ・百発百中とも）', async () => {
+  const { execSync } = await import('node:child_process'); const o = execSync('node sim.mjs 3000', { cwd: ROOT }).toString()
+  const row = n => { const m = new RegExp(n.replace(/[()=]/g, '\\$&') + '\\s+│ \'([\\d.]+)\'\\s+│ (\\d+)\\s+│ \'[^\']+\'\\s+│ \'([\\d.]+)\'').exec(o); return m && { tips: +m[2], legend: +m[3] } }
+  const A = row('look2 rude=always(blind)'), N = row('look2 rude=never'), B = row('look2 rude=best')
+  expect(A && N && B, 'rows'); expect(A.tips < N.tips && N.tips < B.tips, 'tips ' + JSON.stringify([A, N, B])); expect(A.legend < N.legend && N.legend < B.legend + 0.5, 'legend ' + JSON.stringify([A, N, B])); return [A, N, B]
 })
 await t('最後にエラーが無い', async () => { expect(p.errs.length === 0, p.errs.join('|')) })
 await browser.close(); if (wk) await wk.close(); server.kill()

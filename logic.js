@@ -1,6 +1,6 @@
 // 一晩の組み立てと判定（画面に触らない部分）。node の sim.mjs からも読める
 (function () {
-  var NIGHT_N = 5, WARN_AT = 3, LEAVE_AT = 4, RUMOR_MAX = 3, HUMAN_PORTRAITS = 16
+  var NIGHT_N = 5, WARN_AT = 3, LEAVE_AT = 4, RUMOR_MAX = 3, RUDE_P = 0.75, HUMAN_PORTRAITS = 16
   function rng(seed) { var a = seed >>> 0; return function () { a += 0x6D2B79F5; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t } return a }
   function pick(a, r) { return a[Math.floor(r() * a.length)] }
@@ -87,6 +87,15 @@
         c.optIds = [tid2, kd, R3]
       }
       var g = Math.floor(r() * D.GENERIC.length)
+      // デリカシーのない答え（別の乱数で決める。夜の並びは変えない）。人間と仮装の客だけ。外れの選択肢1つと入れ替える
+      var rr = rng(seed * 977 + s * 131 + 7); var rudeRoll = rr(), rudeWho = rr(), touch = rr()
+      c.touchRoll = touch; c.rudeId = null
+      if (c.kind !== 'non' && rudeRoll < RUDE_P) {
+        var dTruth = D.TRUTHS.some(function (t) { return t.id === c.decoyId })
+        var third = humanIds.filter(function (i) { return i !== c.ans && i !== c.decoyId })[Math.floor(rr() * (humanIds.length - 2))]
+        var rid = rudeWho < 0.45 ? c.ans : (rudeWho < 0.65 && dTruth) ? c.decoyId : third
+        c.rudeId = 'r:' + rid; c.optIds[2] = c.rudeId
+      }
       c.optIds = shuffle(c.optIds.concat(['g' + g]), r)
       c.isAlien = c.ans === 'alien'
       customers.push(c)
@@ -94,7 +103,7 @@
     return { seed: seed, customers: customers }
   }
 
-  function newState() { return { i: 0, hits: 0, misses: 0, gen: 0, rumor: 0, tips: 0, history: [], end: null } }
+  function newState() { return { i: 0, hits: 0, misses: 0, gen: 0, rumor: 0, tips: 0, history: [], end: null, thanks: 0, fury: 0, insult: 0 } }
   // 見る。返り値: 'ok' | 'warn' | 'leave'
   function look(st, cust, looks, area) {
     if (looks.indexOf(area) >= 0) return null
@@ -105,7 +114,19 @@
   }
   // 占う。optId は選んだ台詞の id。返り値: {res:'hit'|'miss'|'gen1'|'gen2', alienFail}
   function tell(st, cust, looks, optId) {
-    var res
+    var res, rude = null
+    if (optId.slice(0, 2) === 'r:') {
+      // デリカシーのない答え。当たれば客の機嫌しだい（見すぎた客ほど切れる）。外せば強く怒る
+      if (optId.slice(2) === cust.ans) {
+        res = 'hit'; st.hits++
+        rude = cust.touchRoll < 0.3 + 0.15 * Math.max(0, looks.length - 1) ? 'fury' : 'thanks'
+        if (rude === 'fury') { st.fury++; st.rumor++ } else { st.thanks++; st.tips += 5000; st.rumor = Math.max(0, st.rumor - 1) }
+      } else { res = 'miss'; st.misses++; rude = 'insult'; st.insult++; st.rumor++; st.tips = Math.max(0, st.tips - 1000) }
+      st.i++; st.history.push(res)
+      if (looks.length <= 2 && st.rumor > 0) st.rumor = Math.max(0, st.rumor - 0.5)
+      if (st.rumor >= RUMOR_MAX) st.end = 4
+      return { res: res, rude: rude, alienFail: false, costumeKind: false, tooKind: false }
+    }
     if (optId[0] === 'g' && optId.length === 2) { res = st.gen === 0 ? 'gen1' : 'gen2'; st.gen++ ; if (res === 'gen1') { st.tips += 500 } else st.misses++ }
     else if (optId === cust.ans) { res = 'hit'; st.hits++; st.tips += Math.max(1500, 3000 - 500 * Math.max(0, looks.length - 1)) }
     else { res = 'miss'; st.misses++ }

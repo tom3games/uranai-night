@@ -228,11 +228,12 @@
   function closeOpts() { $('#opts').classList.remove('show') }
   function optText(id) {
     if (id[0] === 'g' && id.length === 2) return D.GENERIC[+id[1]]
+    if (id.slice(0, 2) === 'r:') return D.RUDE[id.slice(2)]
     return UR.lineOf(id)
   }
   function renderOpts() {
     var c = api.cur; if (!c) return
-    var h = c.optIds.map(function (id) { return '<button class="oBtn" data-o="' + id + '">' + T(optText(id)) + '</button>' }).join('')
+    var h = c.optIds.map(function (id) { return '<button class="oBtn' + (id[0] === 'r' ? ' rude' : '') + '" data-o="' + id + '">' + T(optText(id)) + '</button>' }).join('')
     $('#opts').innerHTML = h + '<button class="oBack">' + UI('look') + '</button>'
     $('#opts').querySelectorAll('.oBtn').forEach(function (b) { b.onclick = function () { choose(b.dataset.o) } })
     $('#opts .oBack').onclick = function () { if (api.phase === 'choose') { api.phase = 'look'; closeOpts(); renderAreas() } }
@@ -255,6 +256,15 @@
     if (kind === 'slump') { setTimeout(function () { sfx('thud', { vol: 0.5, rate: 0.8 }) }, 450 * F) }
     if (kind === 'back') { sfx('slam', { vol: 0.2, rate: 2 }) }
     if (kind === 'bow') { setTimeout(function () { sfx('thud', { vol: 0.25, rate: 1.6 }) }, 220 * F) }
+    if (kind === 'furious') {
+      var Fq = api.fast ? 5 : 1
+      rfx('redflash', 1, function () { return { x: 0, y: 0 } })
+      rfx('steam', 6, function (i) { return { x: 36 + i * 5, y: 14, dx: (i % 2 ? 1 : -1) * (8 + i * 4), d: (i % 3) * 0.12 * Fq } })
+      rfx('bang', 1, function () { return { x: 62, y: 8, txt: '!!' } })
+      sfx('slam', { vol: 0.9, rate: 0.7 }); setTimeout(function () { sfx('slam', { vol: 0.9, rate: 0.8 }) }, 300 * Fq); setTimeout(function () { sfx('slam', { vol: 0.9, rate: 0.9 }) }, 600 * Fq)
+      var vp = $('#vPlay'); vp.classList.add('quake'); setTimeout(function () { vp.classList.remove('quake'); void vp.offsetWidth; vp.classList.add('quake'); setTimeout(function () { vp.classList.remove('quake') }, 450) }, 500 * Fq)
+      setTimeout(function () { sfx('whoosh', { vol: 0.8, rate: 1.2 }); rfx('dust', 5, function (i) { return { x: 30 + i * 6, y: 80, dx: -60 - i * 20, d: i * 0.05 } }) }, 1700 * Fq)
+    }
     if (kind === 'poof') { sfx('puff', { vol: 0.9 }); sfx('boom', { vol: 0.45 }); rfx('flash', 1, function () { return { x: 0, y: 0 } }); rfx('smoke', 9, function (i) { var a = i / 9 * 6.28; return { x: 35, y: 30, dx: Math.cos(a) * 90, dy: Math.sin(a) * 70 - 20, d: (i % 3) * 0.05 } }) }
   }
   api.react = react
@@ -267,7 +277,14 @@
     var out = UR.tell(st, c, api.looks, id)
     var img = $('#cust')
     await wait(300)
-    if (out.res === 'hit') {
+    if (out.rude === 'fury' || out.rude === 'insult') {
+      // デリカシーのない答えで切れる客（図星でも、外れでも）。顔が真っ赤になって立ち上がり、机を叩き、捨て台詞を残して走って出ていく
+      img.className = 'fury'; react('furious')
+      say(T(out.rude === 'fury' ? D.FURY[c.ans] : pickOf(D.INSULT)), 3000)
+      out.angry = true; api.furyN = (api.furyN || 0) + 1
+    } else if (out.rude === 'thanks') {
+      img.className = 'hit'; react('cry'); react('jump'); say(T(pickOf(D.THANKS)), 3000); sfx('bell', { vol: 0.7 }); sfx('coin', { vol: 0.6 })
+    } else if (out.res === 'hit') {
       var kind = c.kind === 'non' ? c.ans : null
       if (kind) {
         var cls = { alien: 'rv-alien', kappa: 'rv-kappa', tanuki: 'rv-tanuki', kitsune: 'rv-kitsune', ghost: 'rv-ghost', yuki: 'rv-yuki', rokuro: 'rv-rokuro', robot: 'rv-robot', shini: 'rv-shini' }[kind]
@@ -298,7 +315,7 @@
     }
     renderPlayTop(); setSign($('#pSign'), st.misses); $('#pTotal').textContent = totalTxt()
     if (out.res === 'miss' || out.res === 'gen2') { var sg = $('#pSign'); sg.style.transform = 'rotate(-4deg)'; setTimeout(function () { sg.style.transform = '' }, 400) }
-    await wait(out.res === 'hit' && c.kind === 'non' ? 3200 : 2300)
+    await wait(out.rude ? 3300 : out.res === 'hit' && c.kind === 'non' ? 3200 : 2300)
     await afterCustomer(out.angry)
   }
   var rr = 0; function pickOf(a) { rr = (rr + 1) % a.length; return a[(api.night.seed + api.st.i + rr) % a.length] }
@@ -317,10 +334,12 @@
   async function finish(e) {
     var st = api.st
     save.d.ends |= (1 << e); if (st.hits > save.d.best) save.d.best = st.hits; save.w()
-    endCtx = { e: e, hits: st.hits, n: BASE + st.i, h: BASE + st.hits, misses: st.misses, tips: st.tips, portraits: api.night.customers.map(function (c) { return c.portrait }), last: api.cur }
+    endCtx = { e: e, rude: { thanks: st.thanks, fury: st.fury, insult: st.insult }, hits: st.hits, n: BASE + st.i, h: BASE + st.hits, misses: st.misses, tips: st.tips, portraits: api.night.customers.map(function (c) { return c.portrait }), last: api.cur }
     try { Snd.loop('amb', null) } catch (x) {}
     show('end'); renderEnd(false)
   }
+  // 見すぎでなく、客を怒らせすぎて評判が落ちた終わり方は言葉を変える
+  function endObj(cx) { return cx.e === 4 && cx.rude && cx.rude.fury >= 2 ? D.ENDING4B : D.ENDING[cx.e] }
   function endCard(e, cx) {
     var el = $('#endCard'); var ND = D.ENDING
     var p = cx.last ? cx.last.portrait : 'p01'
@@ -335,7 +354,7 @@
     } else if (e === 3) {
       el.innerHTML = '<div class="ec"><div class="thumb"><img src="img/' + anyP + '.webp" alt=""><h2>' + T(ND[3].h) + '</h2><svg class="arrow" viewBox="0 0 80 60"><path d="M4 40C20 10 50 10 70 30M70 30l-14-2M70 30l-6 13" stroke="#e8181f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="len">12:48</span></div></div>'
     } else if (e === 4) {
-      el.innerHTML = '<div class="news"><div class="flash"></div><img src="img/' + 'p02' + '.webp" alt=""><div class="band"><small>NEWS</small>' + T(ND[4].h) + '</div></div>'
+      el.innerHTML = '<div class="news"><div class="flash"></div><img src="img/' + 'p02' + '.webp" alt=""><div class="band"><small>NEWS</small>' + T(endObj(cx).h) + '</div></div>'
     } else if (e === 5) {
       el.innerHTML = '<div class="alienc"><div class="bub">' + T(D.SAY.alien[0]) + '</div><img src="img/' + (cx.last && cx.last.isAlien ? cx.last.portrait : 'a1') + '.webp" alt=""></div>'
     }
@@ -362,18 +381,20 @@
     api.cineSkippable = false; at(1500, function () { api.cineSkippable = true })
     api.cineEnd = end
   }
-  function revealEndUI() { ['#endTitle', '#endStat', '#endBtns', '#endExtra'].forEach(function (s) { $(s).style.visibility = 'visible' }) }
+  function revealEndUI() { ['#endTitle', '#endStat', '#endRude', '#endBtns', '#endExtra'].forEach(function (s) { $(s).style.visibility = 'visible' }) }
   function renderEnd(relang) {
     var cx = endCtx; if (!cx) return
     var e = cx.e, ND = D.ENDING
-    $('#endTitle').innerHTML = '<small>ENDING ' + (e + 1) + ' / 6</small>' + T(ND[e].t)
+    $('#endTitle').innerHTML = '<small>ENDING ' + (e + 1) + ' / 6</small>' + T(endObj(cx).t)
     $('#endStat').textContent = totalTxtEnd(cx) + '　' + UI('earned', { y: cx.tips.toLocaleString() })
+    var rt = cx.rude, rk = !rt ? null : rt.insult ? (rt.thanks + rt.fury ? 'mix' : 'insult') : rt.thanks >= rt.fury && rt.thanks ? 'thanks' : rt.fury ? 'fury' : null
+    var re = $('#endRude'); re.textContent = rk ? T(D.RUDE_TAG[rk]) : ''; re.style.display = rk ? '' : 'none'
     $('#bAgain').textContent = UI('again'); $('#bZukan') && 0
     if (relang) {
       if (e === 0) { var cs = $('#cSign'); if (cs) cs.textContent = D.SIGN_LEGEND[lang] } else endCard(e, cx)
       return
     }
-    if (e === 0) { ['#endTitle', '#endStat', '#endBtns', '#endExtra'].forEach(function (s) { $(s).style.visibility = 'hidden' }); cine(cx) }
+    if (e === 0) { ['#endTitle', '#endStat', '#endRude', '#endBtns', '#endExtra'].forEach(function (s) { $(s).style.visibility = 'hidden' }); cine(cx) }
     else { endCard(e, cx); revealEndUI() }
   }
   function totalTxtEnd(cx) { var n = cx.e === 0 ? 100 : cx.n, h = cx.e === 0 ? 99 : cx.h; return UI('total', { n: n, h: h }) }
@@ -396,14 +417,14 @@
     while (x.measureText(disp).width > bw - 60 && fs > 40) { fs -= 6; x.font = '800 ' + fs + 'px ' + fam }
     x.fillText(disp, W / 2, by + bh / 2 + 6)
     x.fillStyle = '#e8c26a'; x.font = '800 74px ' + fam; x.fillText(totalTxtEnd(cx), W / 2, 610)
-    x.fillStyle = '#efe2c6'; x.font = '800 84px ' + fam; x.fillText(T(D.ENDING[e].t), W / 2, 760)
+    x.fillStyle = '#efe2c6'; x.font = '800 84px ' + fam; x.fillText(T(endObj(cx).t), W / 2, 760)
     x.fillStyle = 'rgba(239,226,198,.75)'; x.font = '700 44px ' + fam; x.fillText(T(D.UI.title), W / 2, 890)
     x.fillStyle = 'rgba(232,194,106,.9)'; x.font = '600 34px sans-serif'; x.fillText('tom3games.com/play/uranai-night', W / 2, 990)
     return c
   }
   async function share() {
     var cx = endCtx; if (!cx) return
-    var text = UI('shareText', { e: T(D.ENDING[cx.e].t), n: cx.e === 0 ? 100 : cx.n, h: cx.e === 0 ? 99 : cx.h }) + '\n' + D.UI.tag
+    var text = UI('shareText', { e: T(endObj(cx).t), n: cx.e === 0 ? 100 : cx.n, h: cx.e === 0 ? 99 : cx.h }) + '\n' + D.UI.tag
     try { TM && TM.share && TM.share('x') } catch (e) {}
     try {
       await document.fonts.load('800 100px "Shippori Mincho B1"', '百'); await document.fonts.load('800 100px "Nanum Myeongjo"', '백')

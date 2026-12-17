@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import { MUTE_LAUNCH, muteContext } from './mute.mjs'
 const ROOT = import.meta.dirname, PORT = 6811
 const sb = {}; sb.window = sb; vm.createContext(sb)
-for (const f of ['data.js', 'kinds.js', 'logic.js']) vm.runInContext(fs.readFileSync(ROOT + '/' + f, 'utf8'), sb)
+for (const f of ['data.js', 'kinds.js', 'rude.js', 'logic.js']) vm.runInContext(fs.readFileSync(ROOT + '/' + f, 'utf8'), sb)
 let seed = 0, idx = -1
 for (let s = 1; s < 500; s++) { const n = sb.UR.makeNight(s); const i = n.customers.findIndex(c => c.ans === 'kappa'); if (i >= 2 && i <= 5) { seed = s; idx = i; break } }
 const server = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } })

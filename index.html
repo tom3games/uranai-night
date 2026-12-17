@@ -226,10 +226,20 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
 @media (prefers-reduced-motion:reduce){#op .opv{transition:opacity .5s}#op.v-street2 #opStreet,#op.v-sign #opStreet{transform:none}}
 @keyframes rage{0%,100%{transform:translateX(0) scale(1.04)}15%{transform:translateX(-9px) rotate(-2deg) scale(1.06)}30%{transform:translateX(9px) rotate(2deg) scale(1.06)}45%{transform:translateX(-7px) scale(1.05)}60%{transform:translateX(7px) scale(1.05)}80%{transform:translateX(-3px) scale(1.04)}}
 #cust.angry{filter:sepia(1) saturate(4) hue-rotate(-30deg) brightness(.95) drop-shadow(0 0 14px rgba(255,60,40,.8));animation:rage .5s 2}
+#cust.fury{filter:sepia(1) saturate(7) hue-rotate(-35deg) brightness(.9) contrast(1.15) drop-shadow(0 0 22px rgba(255,30,10,.95));animation:rage .35s 5}
+@keyframes x-furious{0%{transform:none}14%{transform:translateY(-7%) scale(1.12,1.08)}24%{transform:translateY(-7%) scale(1.12,1.08) rotate(-3deg)}34%{transform:translateY(-3%) scale(1.14,1.02) rotate(3deg)}44%{transform:translateY(-7%) scale(1.12,1.08) rotate(-3deg)}54%{transform:translateY(-3%) scale(1.14,1.02) rotate(3deg)}70%,100%{transform:translateY(-7%) scale(1.12,1.08)}}
+.x-furious #custMv{animation:x-furious 1.7s forwards}
+#rfx i.redflash{inset:-30%;width:auto;background:radial-gradient(circle,transparent 30%,rgba(255,20,10,.55));animation:flash .9s ease-out forwards}
+#rfx i.steam{width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,120,100,.5) 60%,transparent 72%);animation:steam .8s ease-out infinite}
+@keyframes steam{0%{transform:translate(0,0) scale(.4);opacity:.9}100%{transform:translate(var(--dx),-240%) scale(1.3);opacity:0}}
+#rfx i.bang{font:900 clamp(26px,9vw,52px)/1 sans-serif;color:#ff2a1a;text-shadow:0 0 6px #fff,0 2px 0 #7a0a00;animation:bang .35s ease-out infinite alternate}
+@keyframes bang{from{transform:scale(.8) rotate(-8deg)}to{transform:scale(1.25) rotate(8deg)}}
+#opts .oBtn.rude{background:#f7d6cc;box-shadow:0 3px 0 #9a4a3a}
+#endRude{flex:none;font-size:13px;color:#ff9a8a;font-weight:800;letter-spacing:.06em;text-align:center}
 #custBox.storm{transform:translateX(160%) rotate(10deg);opacity:0;transition:transform .35s ease-in,opacity .35s}
 @keyframes quake{0%,100%{transform:none}25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
 .quake{animation:quake .45s}
-@media (prefers-reduced-motion:reduce){#cust.angry,.quake{animation:none}}
+@media (prefers-reduced-motion:reduce){#cust.angry,#cust.fury,.quake{animation:none}}
 
 /* 当てた瞬間の客の動き（#custMv を動かす。#cust の色や怒りとは別に重なる） */
 #custMv{position:relative;height:100%;width:100%;transform-origin:50% 100%}
@@ -316,6 +326,7 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
     <div id="endCard"></div>
     <div id="endTitle"></div>
     <div id="endStat"></div>
+    <div id="endRude"></div>
     <div id="endBtns">
       <button class="bigBtn" id="bAgain">もう一回</button>
       <button id="bShare" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.2 2.5h3.3l-7.2 8.3 8.5 11.2h-6.7l-5.2-6.8-6 6.8H1.6l7.7-8.8L1.2 2.5H8l4.7 6.2zm-1.2 17.5h1.8L7 4.4H5z"/></svg></button>
@@ -349,9 +360,10 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
 <script src="sfx.js?v=1"></script>
 <script src="data.js?v=5"></script>
 <script src="kinds.js?v=2"></script>
+<script src="rude.js?v=1"></script>
 <script src="clueimg.js?v=1"></script>
-<script src="logic.js?v=3"></script>
-<script src="game.js?v=10"></script>
+<script src="logic.js?v=4"></script>
+<script src="game.js?v=11"></script>
 <script src="support.js?v=1" data-ja="水晶玉" data-en="a crystal ball" data-ko="수정구슬"></script>
 </body>
 </html>
