@@ -87,6 +87,15 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
 #custBox.in0{transform:translateX(-50%) translateY(14%);opacity:0}
 #custBox.out{transform:translateX(-50%) translateY(10%);opacity:0}
 #cust{height:100%;width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));transition:filter .5s,transform .5s;transform-origin:50% 100%}
+#disg{position:absolute;left:50%;width:36%;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+#disg.on{opacity:1}
+#disg.off{opacity:0;transition:none;animation:disgfall .7s ease-in forwards}
+@keyframes disgfall{0%{opacity:1}100%{opacity:0;transform:translate(-50%,160%) rotate(25deg)}}
+#custBox.troub::before{content:"";position:absolute;inset:-4% -12% 0;background:radial-gradient(ellipse at 50% 55%,rgba(220,40,110,.62),rgba(130,20,170,.3) 55%,transparent 72%);animation:troub 1.3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes troub{from{opacity:.55}to{opacity:1}}
+.card.vague div{filter:blur(2.6px)}
+.card.vague b{filter:none}
+@media (prefers-reduced-motion:reduce){#custBox.troub::before{animation:none}}
 #glyphOver{position:absolute;left:50%;top:-4%;transform:translateX(-50%);width:44%;opacity:0;transition:opacity .4s;pointer-events:none}
 #glyphOver svg{width:100%;height:auto;filter:drop-shadow(0 0 8px currentColor)}
 #table{position:absolute;left:0;right:0;bottom:0;height:27%;width:100%;pointer-events:none}
@@ -308,7 +317,7 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
   <div class="wrap">
     <div class="top"><div style="display:flex;align-items:center;min-width:0"><div class="sign" id="pSign"></div><span id="pTotal"></span></div><div id="dots"></div></div>
     <div id="scene">
-      <div id="custBox" class="in0"><div id="custMv"><img id="cust" alt=""><div id="glyphOver"></div></div><div id="rfx"></div></div>
+      <div id="custBox" class="in0"><div id="custMv"><img id="cust" alt=""><svg id="disg" viewBox="0 0 100 62" aria-hidden="true"><g fill="none" stroke="#1a1020" stroke-width="3.4"><circle cx="30" cy="16" r="13" fill="rgba(255,255,255,.35)"/><circle cx="70" cy="16" r="13" fill="rgba(255,255,255,.35)"/><path d="M43 14q7-5 14 0"/></g><circle cx="30" cy="16" r="3" fill="#1a1020"/><circle cx="70" cy="16" r="3" fill="#1a1020"/><ellipse cx="50" cy="35" rx="9" ry="8" fill="#e7a08f" stroke="#7a3a30" stroke-width="2"/><path d="M12 46q10-9 24-3 7 3 14 0 7 3 14 0 14-6 24 3-5 15-20 8-9-4-18 2-9-6-18-2-15 7-20-8z" fill="#1a1020"/></svg><div id="glyphOver"></div></div><div id="rfx"></div></div>
       <svg id="table" viewBox="0 0 360 110" preserveAspectRatio="none"><defs><linearGradient id="tc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1f6e"/><stop offset="1" stop-color="#1c0b30"/></linearGradient><radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f0e6ff"/><stop offset=".45" stop-color="#8f6dea"/><stop offset="1" stop-color="#2b1260"/></radialGradient></defs><path d="M0 22 Q180 6 360 22 L360 110 L0 110Z" fill="url(#tc)"/><path d="M0 22 Q180 6 360 22" stroke="#e8c26a" stroke-width="2.5" fill="none"/><path d="M0 34 Q180 18 360 34" stroke="rgba(232,194,106,.35)" stroke-width="1" fill="none"/></svg>
       <svg id="ballSvg" viewBox="0 0 80 80" style="position:absolute;left:50%;bottom:2%;width:23%;transform:translateX(-50%);filter:drop-shadow(0 0 14px #8e6cff)"><circle cx="40" cy="38" r="28" fill="url(#ball)"/><ellipse cx="30" cy="26" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 30 26)"/><path d="M20 70h40l-6-10H26z" fill="#e8c26a"/></svg>
       <div id="zoom" role="img"><p></p></div><div id="pips"></div>
@@ -360,10 +369,10 @@ body[data-v="play"] #bLang,body[data-v="play"] #langMenu{display:none}
 <script src="sfx.js?v=1"></script>
 <script src="data.js?v=5"></script>
 <script src="kinds.js?v=2"></script>
-<script src="rude.js?v=1"></script>
+<script src="rude.js?v=2"></script>
 <script src="clueimg.js?v=1"></script>
-<script src="logic.js?v=4"></script>
-<script src="game.js?v=11"></script>
+<script src="logic.js?v=5"></script>
+<script src="game.js?v=12"></script>
 <script src="support.js?v=1" data-ja="水晶玉" data-en="a crystal ball" data-ko="수정구슬"></script>
 </body>
 </html>

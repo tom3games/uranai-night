@@ -14,7 +14,7 @@ function support(c, seen, id) {
   return s
 }
 function bot(policy, r) {
-  return (st, c) => {
+  return (st, c, night) => {
     const looks = []
     let leftEarly = false
     const k = policy.looks
@@ -37,7 +37,8 @@ function bot(policy, r) {
       if (sc[0].s < 0.5 && policy.safeIfBlank) pickId = c.optIds.find(o => o[0] === 'g' && o.length === 2)
       else pickId = sc[0].o
     }
-    UR.tell(st, c, looks, pickId)
+    const o = UR.tell(st, c, looks, pickId)
+    if (o.rude === 'fury') UR.visit(st, night, c)
   }
 }
 const policies = {
@@ -49,15 +50,15 @@ const policies = {
 }
 const out = {}
 for (const [name, p] of Object.entries(policies)) {
-  const hist = [0, 0, 0, 0, 0, 0]; let hits = 0, nights = 0, nine = 0, rumor = 0, tips = 0, fury = 0, thanks = 0, ins = 0
+  const hist = [0, 0, 0, 0, 0, 0]; let hits = 0, nights = 0, nine = 0, rumor = 0, tips = 0, fury = 0, thanks = 0, ins = 0, trC = 0, trH = 0, trM = 0
   for (let n = 0; n < N; n++) {
     const night = UR.makeNight(1000 + n * 7919), r = UR.rng(n + 5)
     const st = UR.newState(), b = bot(p, r)
-    for (const c of night.customers) { if (st.end !== null) break; b(st, c) }
+    for (const c of night.customers) { if (st.end !== null) break; b(st, c, night) }
     const e = UR.ending(st) ?? 2
-    hist[e]++; hits += st.hits; tips += st.tips; fury += st.fury; thanks += st.thanks; ins += st.insult; nights++; if (st.hits === UR.NIGHT_N) nine++
+    hist[e]++; hits += st.hits; tips += st.tips; fury += st.fury; thanks += st.thanks; ins += st.insult; trC += st.trCome; trH += st.trHit; trM += st.trMiss; nights++; if (st.hits === UR.NIGHT_N) nine++
   }
-  out[name] = { 'avgHits': (hits / nights).toFixed(2), tips: Math.round(tips / nights), 'fury/thanks/insult': [fury, thanks, ins].map(x => (x / nights).toFixed(2)).join('/'), 'legend%': (hist[0] / nights * 100).toFixed(1), 'end%': hist.map(x => (x / nights * 100).toFixed(0)).join('/') }
+  out[name] = { 'avgHits': (hits / nights).toFixed(2), tips: Math.round(tips / nights), 'fury/thanks/insult': [fury, thanks, ins].map(x => (x / nights).toFixed(2)).join('/'), 'legend%': (hist[0] / nights * 100).toFixed(1), 'end%': hist.map(x => (x / nights * 100).toFixed(0)).join('/'), 'trouble come/hit/miss': [trC, trH, trM].map(x => (x / nights).toFixed(2)).join('/') }
 }
 console.log('ending% = 伝説/評判/剥がれ/検証/見すぎ/宇宙人')
 console.table(out)

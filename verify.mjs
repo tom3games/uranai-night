@@ -90,7 +90,7 @@ await t('手がかり・台詞が3言語そろい、絵の名前が実在する'
   for (const a of D.AREAS) for (const c of D.NEUT[a]) { all.push(c.slice(1)); expect(gids.has(c[0]), 'glyph ' + c[0]) }
   all.push(...D.GENERIC, D.COSTUME_TAG.slice(1))
   for (const k of Object.values(D.SAY)) k.forEach(x => all.push(x))
-  all.push(...Object.values(D.RUDE), ...Object.values(D.FURY), ...D.THANKS, ...D.INSULT, ...Object.values(D.RUDE_TAG))
+  all.push(...Object.values(D.RUDE), ...Object.values(D.FURY), ...D.THANKS, ...D.INSULT, ...Object.values(D.RUDE_TAG), D.TROUBLE.leave, ...Object.values(D.TROUBLE).filter(x => !Array.isArray(x)).flatMap(x => [x.hi, x.hit, x.miss]))
   for (const t of D.TRUTHS) { expect(D.RUDE[t.id] && D.FURY[t.id], 'rude/fury ' + t.id) }
   for (const x of all) expect(x.length === 3 && x.every(s => s && s.length), 'missing ' + JSON.stringify(x))
   for (const x of all) expect(!/[ぁ-んァ-ヶ一-龠]/.test(x[2]) , 'ko に日本語 ' + x[2])
@@ -192,6 +192,76 @@ await t('図星で切れた客が続くと評判が落ちて「言いすぎ」�
   const r = await q.evaluate(() => ({ t: document.getElementById('endTitle').textContent, tag: document.getElementById('endRude').textContent, vis: getComputedStyle(document.getElementById('endRude')).display }))
   expect(r.tag.length > 3 && r.vis !== 'none' && r.t.includes('ENDING 5') && r.t.includes('言いすぎ'), JSON.stringify(r))
   const f = await fit(q); expect(f.over.length === 0, 'fit ' + f.over); expect(q.errs.length === 0, q.errs.join('|')); await q.context().close()
+})
+
+await t('口コミの厄介な客（判定）: 切れた客がいなければ来ない・後の客がいなければ来ない・悪評が多いほど来やすい・4種類・変装は切れた客の顔・人外には来ない', async () => {
+  let none = 0
+  for (let s = 1; s <= 200; s++) { const n = UR.makeNight(s * 31), st = UR.newState(); for (const c of n.customers) expect(!c.trouble, 'pre'); expect(st.trCome === 0, 'trCome') }
+  // 後の客がいない
+  let n = UR.makeNight(5), st = UR.newState(); st.i = 5; st.rumor = 2; expect(UR.visit(st, n, n.customers[0]) === -1, 'no later')
+  // 来る確率: 悪評1と2
+  const cnt = [0, 0, 0], types = {}
+  for (let s = 1; s <= 600; s++) for (const ru of [1, 2]) {
+    const nn = UR.makeNight(s * 37), ss = UR.newState(); ss.i = 1; ss.rumor = ru
+    const from = nn.customers[0], j = UR.visit(ss, nn, from)
+    if (j >= 0) { cnt[ru]++; const c = nn.customers[j]; expect(j >= 1 && c.kind !== 'non' && !c.isAlien, 'target ' + c.kind); types[c.trouble] = (types[c.trouble] || 0) + 1; expect(UR.TROUBLE_TYPES.includes(c.trouble), 'type'); if (c.trouble === 'disguise') expect(c.portrait === from.portrait && c.realPortrait !== from.portrait, 'disguise face'); else expect(!c.realPortrait, 'no swap'); expect(nn.customers.filter(x => x.trouble).length === 1, 'one') } else none++
+  }
+  expect(cnt[2] >= cnt[1] && Object.keys(types).length === 4, 'rate ' + JSON.stringify([cnt, types]))
+  return { cnt, types, none }
+})
+await t('口コミの厄介な客（判定）: 見て2回で警戒・3回で帰る・当てると悪評-2とお代4000・外すと悪評+1・誰にでも言える事は外れ', async () => {
+  const mk = () => ({ ans: 't1', kind: 'human', trouble: 'friend', decoyId: 't2', touchRoll: 0, isAlien: false })
+  let st = UR.newState(), c = mk(), lk = []
+  expect(UR.look(st, c, lk, 'face') === 'ok' && UR.look(st, c, lk, 'hand') === 'warn' && UR.look(st, c, lk, 'neck') === 'leave', 'look')
+  const c2 = { ...c, trouble: undefined }, l2 = []; st = UR.newState(); expect(UR.look(st, c2, l2, 'face') === 'ok' && UR.look(st, c2, l2, 'hand') === 'ok' && UR.look(st, c2, l2, 'neck') === 'warn', 'normal unchanged')
+  st = UR.newState(); st.rumor = 2; let o = UR.tell(st, c, ['face'], 't1'); expect(o.res === 'hit' && o.trouble === 'friend' && st.rumor === 0 && st.tips === 4000 && st.trHit === 1 && st.hits === 1, 'hit ' + JSON.stringify(st))
+  st = UR.newState(); o = UR.tell(st, c, ['face'], 'r:t1'); expect(o.res === 'hit' && o.rude === null && st.fury === 0 && st.trHit === 1, 'rude hit no fury')
+  st = UR.newState(); st.rumor = 1; o = UR.tell(st, c, ['face'], 't2'); expect(o.res === 'miss' && st.rumor === 2 && st.trMiss === 1 && st.misses === 1, 'miss')
+  st = UR.newState(); st.rumor = 2; o = UR.tell(st, c, ['face'], 'g0'); expect(o.res === 'miss' && st.rumor === 3 && st.end === 4 && st.gen === 0, 'generic = miss ' + JSON.stringify(st))
+})
+for (const lang of ['ja', 'en', 'ko']) for (const [w, h] of [[360, 640], [390, 844]]) {
+  await t(`口コミの厄介な客 画面 ${lang} ${w}x${h}: 切れた客のあとに来て、最初の一言で理由が分かり、手がかりがぼやけ、当てる/外すで反応し、はみ出さない`, async () => {
+    const li = lang === 'ja' ? 0 : lang === 'en' ? 1 : 2
+    for (const [mode, force] of [['hit', 'disguise'], ['miss', 'friend'], ['hit', 'dare'], ['miss', 'tester']]) {
+      const q = await open(browser, { viewport: { width: w, height: h }, locale: lang === 'ko' ? 'ko-KR' : lang === 'en' ? 'en-US' : 'ja-JP' }, `?lang=${lang}&seed=77`)
+      await tap(q, 'start'); await waitLook(q)
+      await q.evaluate(f => { const cs = ur.night.customers; const k = cs.findIndex((c, i) => i >= 1 && c.kind !== 'non'); const x = cs[1]; cs[1] = cs[k]; cs[k] = x; const c = ur.cur; c.touchRoll = 0; const j = c.optIds.findIndex(o => o !== c.ans && !(o[0] === 'g' && o.length === 2)); c.optIds[j] = 'r:' + c.ans; ur.st.rumor = 1; }, force)
+      await q.evaluate(f => { const U = window.UR; const orig = U.visit; U.visit = function (st, night, from) { const r = orig(st, night, from); const cs = night.customers; for (let i = st.i; i < cs.length; i++) if (cs[i].trouble) { cs[i].trouble = f; if (f === 'disguise') { if (cs[i].realPortrait === undefined) { cs[i].realPortrait = cs[i].portrait; cs[i].portrait = from.portrait } } else if (cs[i].realPortrait) { cs[i].portrait = cs[i].realPortrait; delete cs[i].realPortrait } } return r } }, force)
+      await tap(q, 'area:face'); await tap(q, 'tell'); await q.waitForFunction(() => ur.phase === 'choose'); await q.waitForTimeout(400)
+      await q.evaluate(() => document.querySelector('.oBtn.rude').click())
+      await q.waitForFunction(() => ur.st.i === 1 && ur.phase === 'look', null, { timeout: 12000 })
+      const a = await q.evaluate(() => ({ tr: ur.cur.trouble, bub: document.getElementById('bubTxt').textContent, aura: document.getElementById('custBox').classList.contains('troub'), disg: document.getElementById('disg').classList.contains('on'), true: ur.st.trCome }))
+      expect(a.tr === force && a.true === 1 && a.aura && a.disg === (force === 'disguise'), 'arrive ' + JSON.stringify(a))
+      expect(a.bub === D.TROUBLE[force].hi[li], 'hi line ' + a.bub)
+      for (const ar of ['face', 'hand']) await tap(q, 'area:' + ar)
+      const vg = await q.evaluate(() => ({ n: document.querySelectorAll('.card.vague').length, bl: getComputedStyle(document.querySelector('.card.vague div')).filter, zp: document.querySelector('#zoom p').textContent }))
+      expect(vg.n === 2 && /blur/.test(vg.bl) && vg.zp === '', 'vague ' + JSON.stringify(vg))
+      await q.waitForTimeout(800); const f1 = await fit(q), o1 = await overflow(q); expect(f1.over.filter(x => !/^oB/.test(x)).length === 0 && o1.bad.length === 0, 'fit ' + f1.over + o1.bad)
+      if (w === 390 && lang === 'ja' && mode === 'hit' && force === 'disguise') await q.screenshot({ path: `${ROOT}/shots/trouble-arrive-${force}.png` })
+      await tap(q, 'tell'); await q.waitForFunction(() => ur.phase === 'choose'); await q.waitForTimeout(400)
+      const ob = await q.evaluate(() => [...document.querySelectorAll('.oBtn')].map(e => [e.scrollHeight - e.clientHeight, Math.round(e.getBoundingClientRect().bottom), innerHeight]))
+      expect(ob.every(x => x[0] <= 1 && x[1] <= x[2]), 'opt ' + JSON.stringify(ob))
+      const before = await q.evaluate(() => [ur.st.rumor, ur.st.tips])
+      await q.evaluate(() => { window.__lg = []; const rec = () => window.__lg.push([document.getElementById('cust').className, document.getElementById('bubTxt').textContent, document.getElementById('custBox').className, document.getElementById('disg').getAttribute('class')]); for (const [id, o] of [['cust', { attributes: true }], ['bubTxt', { childList: true }], ['custBox', { attributes: true }], ['disg', { attributes: true }]]) new MutationObserver(rec).observe(document.getElementById(id), o) })
+      await q.evaluate(m => { const c = ur.cur; const o = [...document.querySelectorAll('.oBtn')].find(b => m === 'hit' ? b.dataset.o === c.ans : b.dataset.o !== c.ans && !/^g\d+$/.test(b.dataset.o) && !b.dataset.o.startsWith('r:')); o.click() }, mode)
+      await q.waitForFunction(() => ur.st.i === 2 && ur.phase !== 'react', null, { timeout: 12000 })
+      const L = await q.evaluate(() => window.__lg), st = await q.evaluate(() => ({ r: ur.st.rumor, tips: ur.st.tips, th: ur.st.trHit, tm: ur.st.trMiss }))
+      const line = D.TROUBLE[force][mode][li]
+      expect(L.some(x => x[1] === line), 'reaction line ' + mode)
+      if (mode === 'hit') { expect(st.th === 1 && st.r === Math.max(0, before[0] - 2) && st.tips === before[1] + 4000, 'hit st ' + JSON.stringify([st, before])); expect(L.some(x => x[0] === 'hit'), 'hit cls'); if (force === 'disguise') expect(L.some(x => /off/.test(x[3] || '')), 'disguise falls') }
+      else { expect(st.tm === 1 && st.r >= before[0] + 1 || st.r >= 3, 'miss st ' + JSON.stringify([st, before])); expect(L.some(x => x[0] === 'angry'), 'angry') }
+      expect(q.errs.length === 0, q.errs.join('|')); await q.context().close()
+    }
+  })
+}
+await t('口コミの厄介な客: 切れた客がいない夜は来ない（全員の客を普通に当てる・外す）／結果の一言が出る', async () => {
+  const q = await open(browser, {}, '?seed=900'); await play(q, 'wrong')
+  expect(await q.evaluate(() => ur.st.trCome === 0 && !ur.night.customers.some(c => c.trouble)), 'none came')
+  await q.context().close()
+  const e = await open(browser, {}, '?seed=901'); await tap(e, 'start'); await waitLook(e)
+  await e.evaluate(() => { ur.st.trHit = 1; ur.st.trCome = 1; ur.finish(2) }); await e.waitForFunction(() => ur.phase === 'end')
+  expect(await e.evaluate(() => document.getElementById('endRude').textContent) === D.RUDE_TAG.revenge[0], 'tag revenge')
+  await e.context().close()
 })
 await t('くじ: 同じ種は同じ夜・違う種は違う夜', async () => {
   const a = JSON.stringify(UR.makeNight(7)), b = JSON.stringify(UR.makeNight(7)), c = JSON.stringify(UR.makeNight(8)); expect(a === b && a !== c, 'seed')

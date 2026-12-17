@@ -140,6 +140,8 @@
       d[i].className = h ? (h === 'hit' || h === 'gen1' ? 'hit' : 'miss') : (i === st.i ? 'now' : '')
     }
   }
+  // 変装の目の高さ（客の絵ごと・箱の高さに対する%）
+  var DISG_Y = {}
   async function nextCustomer() {
     var st = api.st
     var c = api.night.customers[st.i]; api.cur = c; api.looks = []; api.shown = {}
@@ -150,11 +152,14 @@
     $('#bTell').disabled = true
     await wait(260); sfx('door', { vol: 0.5 })
     box.className = ''
+    var dg = $('#disg'); dg.setAttribute('class', c.trouble === 'disguise' ? 'on' : ''); dg.style.top = ((DISG_Y[c.portrait] || 28) - 7) + '%'
+    if (c.trouble) box.classList.add('troub')
     await wait(500)
     api.phase = 'look'; $('#bTell').disabled = false
     renderAreas()
-    // 座った客の一言（正体や「いま」をにおわせるだけ）
-    var hi = D.HI[c.ans]; if (hi && !api.looks.length) say(T(hi), 3200)
+    // 座った客の一言（正体や「いま」をにおわせるだけ）。口コミで来た厄介な客は、来た理由がこの一言で分かる
+    if (c.trouble) { sfx('tick', { vol: 0.8 }); say(T(D.TROUBLE[c.trouble].hi), 4200) }
+    else { var hi = D.HI[c.ans]; if (hi && !api.looks.length) say(T(hi), 3200) }
   }
   function renderPips() {
     var n = api.looks.length, h = ''
@@ -175,7 +180,7 @@
     if (!c) { $('#cards').innerHTML = ''; return }
     api.looks.forEach(function (a) {
       var k = c.clues[a]
-      h += '<div class="card" data-a="' + a + '">' + gl(k.g, 24) + '<div><b>' + T(D.AREA_NAME[a]) + '</b>' + T(k.t) + '</div></div>'
+      h += '<div class="card' + (c.trouble ? ' vague' : '') + '" data-a="' + a + '">' + gl(k.g, 24) + '<div><b>' + T(D.AREA_NAME[a]) + '</b>' + T(k.t) + '</div></div>'
     })
     if (!api.looks.length && api.st.i === 0) h = '<div id="guide">' + UI('lookFirst') + '</div>'
     $('#cards').innerHTML = h
@@ -189,9 +194,9 @@
     var c = api.cur, k = c && c.clues[a]; if (!k) return
     var src = clueSrc(a, k), z = $('#zoom'); if (!src) return
     z.style.backgroundImage = 'url(' + src + ')'; z.className = a === 'face' ? 'face' : ''
-    z.querySelector('p').textContent = T(k.t); z.setAttribute('aria-label', T(k.t))
+    z.querySelector('p').textContent = c.trouble ? '' : T(k.t); z.setAttribute('aria-label', c.trouble ? '' : T(k.t))
     void z.offsetWidth; z.classList.add('on')
-    clearTimeout(zoomTimer); zoomTimer = setTimeout(hideZoom, api.fast ? 20 : 2200)
+    clearTimeout(zoomTimer); zoomTimer = setTimeout(hideZoom, api.fast ? 20 : c.trouble ? 1500 : 2200)
   }
   function hideZoom() { clearTimeout(zoomTimer); $('#zoom').classList.remove('on') }
   function preloadClues(c) { D.AREAS.forEach(function (a) { var k = c.clues[a]; if (k && a !== 'face') { var s = clueSrc(a, k); if (s) (new Image()).src = s } }) }
@@ -216,10 +221,11 @@
     api.phase = 'react'; closeOpts()
     var st = api.st, c = api.cur
     var mad = Math.random() < 0.5
-    say(T(mad ? D.SAY.leaveAngry[0] : D.SAY.leave[0]), 1600); $('#cust').className = mad ? 'angry' : 'miss'; sfx('slam', { vol: mad ? 0.8 : 0.5 })
+    if (c.trouble) mad = true
+    say(T(c.trouble ? D.TROUBLE.leave : mad ? D.SAY.leaveAngry[0] : D.SAY.leave[0]), c.trouble ? 2200 : 1600); $('#cust').className = mad ? 'angry' : 'miss'; sfx('slam', { vol: mad ? 0.8 : 0.5 })
     UR.leave(st, c)
     renderPlayTop(); setSign($('#pSign'), st.misses)
-    await wait(1700); await afterCustomer()
+    await wait(c.trouble ? 2300 : 1700); await afterCustomer(c.trouble)
   }
   function openOpts() {
     if (api.phase !== 'look') return
@@ -277,11 +283,22 @@
     var out = UR.tell(st, c, api.looks, id)
     var img = $('#cust')
     await wait(300)
-    if (out.rude === 'fury' || out.rude === 'insult') {
+    if (out.trouble) {
+      var TT = D.TROUBLE[out.trouble]
+      if (out.res === 'hit') {
+        img.className = 'hit'; if (REACT[c.ans]) react(REACT[c.ans]); react('jump'); say(T(TT.hit), 3000); sfx('bell', { vol: 0.8 }); sfx('coin', { vol: 0.7 })
+        var dgo = $('#disg'); if (dgo.classList.contains('on')) dgo.classList.add('off')
+        rfx('spark', 8, function (i) { var a = i / 8 * 6.28; return { x: 46, y: 22, dx: Math.cos(a) * 190, dy: Math.sin(a) * 190, d: (i % 3) * 0.1 } })
+      } else {
+        img.className = 'angry'; say(T(TT.miss), 2600); sfx('slam', { vol: 0.8 }); setTimeout(function () { sfx('slam', { vol: 0.6 }) }, api.fast ? 5 : 260)
+        $('#vPlay').classList.add('quake'); setTimeout(function () { $('#vPlay').classList.remove('quake') }, 500); out.angry = true
+      }
+    } else if (out.rude === 'fury' || out.rude === 'insult') {
       // デリカシーのない答えで切れる客（図星でも、外れでも）。顔が真っ赤になって立ち上がり、机を叩き、捨て台詞を残して走って出ていく
       img.className = 'fury'; react('furious')
       say(T(out.rude === 'fury' ? D.FURY[c.ans] : pickOf(D.INSULT)), 3000)
       out.angry = true; api.furyN = (api.furyN || 0) + 1
+      if (out.rude === 'fury') UR.visit(st, api.night, c)
     } else if (out.rude === 'thanks') {
       img.className = 'hit'; react('cry'); react('jump'); say(T(pickOf(D.THANKS)), 3000); sfx('bell', { vol: 0.7 }); sfx('coin', { vol: 0.6 })
     } else if (out.res === 'hit') {
@@ -315,7 +332,7 @@
     }
     renderPlayTop(); setSign($('#pSign'), st.misses); $('#pTotal').textContent = totalTxt()
     if (out.res === 'miss' || out.res === 'gen2') { var sg = $('#pSign'); sg.style.transform = 'rotate(-4deg)'; setTimeout(function () { sg.style.transform = '' }, 400) }
-    await wait(out.rude ? 3300 : out.res === 'hit' && c.kind === 'non' ? 3200 : 2300)
+    await wait(out.trouble ? 3300 : out.rude ? 3300 : out.res === 'hit' && c.kind === 'non' ? 3200 : 2300)
     await afterCustomer(out.angry)
   }
   var rr = 0; function pickOf(a) { rr = (rr + 1) % a.length; return a[(api.night.seed + api.st.i + rr) % a.length] }
@@ -334,7 +351,7 @@
   async function finish(e) {
     var st = api.st
     save.d.ends |= (1 << e); if (st.hits > save.d.best) save.d.best = st.hits; save.w()
-    endCtx = { e: e, rude: { thanks: st.thanks, fury: st.fury, insult: st.insult }, hits: st.hits, n: BASE + st.i, h: BASE + st.hits, misses: st.misses, tips: st.tips, portraits: api.night.customers.map(function (c) { return c.portrait }), last: api.cur }
+    endCtx = { e: e, rude: { thanks: st.thanks, fury: st.fury, insult: st.insult }, tr: { hit: st.trHit, miss: st.trMiss, come: st.trCome }, hits: st.hits, n: BASE + st.i, h: BASE + st.hits, misses: st.misses, tips: st.tips, portraits: api.night.customers.map(function (c) { return c.portrait }), last: api.cur }
     try { Snd.loop('amb', null) } catch (x) {}
     show('end'); renderEnd(false)
   }
@@ -388,6 +405,7 @@
     $('#endTitle').innerHTML = '<small>ENDING ' + (e + 1) + ' / 6</small>' + T(endObj(cx).t)
     $('#endStat').textContent = totalTxtEnd(cx) + '　' + UI('earned', { y: cx.tips.toLocaleString() })
     var rt = cx.rude, rk = !rt ? null : rt.insult ? (rt.thanks + rt.fury ? 'mix' : 'insult') : rt.thanks >= rt.fury && rt.thanks ? 'thanks' : rt.fury ? 'fury' : null
+    var tr = cx.tr, tk = tr && tr.miss ? 'worse' : tr && tr.hit ? 'revenge' : null; if (tk) rk = tk
     var re = $('#endRude'); re.textContent = rk ? T(D.RUDE_TAG[rk]) : ''; re.style.display = rk ? '' : 'none'
     $('#bAgain').textContent = UI('again'); $('#bZukan') && 0
     if (relang) {

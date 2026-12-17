@@ -103,18 +103,20 @@
     return { seed: seed, customers: customers }
   }
 
-  function newState() { return { i: 0, hits: 0, misses: 0, gen: 0, rumor: 0, tips: 0, history: [], end: null, thanks: 0, fury: 0, insult: 0 } }
+  function newState() { return { i: 0, hits: 0, misses: 0, gen: 0, rumor: 0, tips: 0, history: [], end: null, thanks: 0, fury: 0, insult: 0, trHit: 0, trMiss: 0, trCome: 0 } }
   // 見る。返り値: 'ok' | 'warn' | 'leave'
   function look(st, cust, looks, area) {
     if (looks.indexOf(area) >= 0) return null
     looks.push(area)
-    if (looks.length === LEAVE_AT) { st.rumor++; return 'leave' }
-    if (looks.length === WARN_AT) { st.rumor++; return 'warn' }
+    var lv = cust && cust.trouble ? LEAVE_AT - 1 : LEAVE_AT, wn = cust && cust.trouble ? WARN_AT - 1 : WARN_AT
+    if (looks.length === lv) { st.rumor++; return 'leave' }
+    if (looks.length === wn) { st.rumor++; return 'warn' }
     return 'ok'
   }
   // 占う。optId は選んだ台詞の id。返り値: {res:'hit'|'miss'|'gen1'|'gen2', alienFail}
   function tell(st, cust, looks, optId) {
     var res, rude = null
+    if (cust.trouble) return tellTrouble(st, cust, looks, optId)
     if (optId.slice(0, 2) === 'r:') {
       // デリカシーのない答え。当たれば客の機嫌しだい（見すぎた客ほど切れる）。外せば強く怒る
       if (optId.slice(2) === cust.ans) {
@@ -138,6 +140,29 @@
     else if (st.rumor >= RUMOR_MAX) st.end = 4
     return out
   }
+  // 口コミで来た厄介な客。当てると評判が大きく戻る（悪評-2・お代4000）。外す・誰にでも言える事を言うと悪評+1
+  function tellTrouble(st, cust, looks, optId) {
+    var res, isR = optId.slice(0, 2) === 'r:', id = isR ? optId.slice(2) : optId
+    if (id === cust.ans) {
+      res = 'hit'; st.hits++; st.trHit++; st.tips += 4000; st.rumor = Math.max(0, st.rumor - 2)
+    } else { res = 'miss'; st.misses++; st.trMiss++; st.rumor++; if (isR) st.tips = Math.max(0, st.tips - 1000) }
+    st.i++; st.history.push(res)
+    if (st.rumor >= RUMOR_MAX) st.end = 4
+    return { res: res, rude: null, trouble: cust.trouble, alienFail: cust.isAlien && res !== 'hit', costumeKind: false, tooKind: false }
+  }
+  // 図星で切れた客の口コミ。同じ夜の後の客のひとりが、その悪評で来た厄介な客になる。悪評が多いほど来やすい。後の客がいなければ来ない
+  var TROUBLE_TYPES = ['friend', 'tester', 'dare', 'disguise']
+  function visit(st, night, from) {
+    var cs = night.customers, j = -1
+    for (var i = st.i; i < cs.length; i++) if (cs[i].kind !== 'non' && !cs[i].trouble) { j = i; break }
+    if (j < 0) return -1
+    var r = rng(night.seed * 53 + st.i * 17 + 3)
+    if (r() >= Math.min(1, 0.55 + 0.3 * st.rumor)) return -1
+    var type = TROUBLE_TYPES[Math.floor(r() * TROUBLE_TYPES.length)]
+    cs[j].trouble = type; st.trCome++
+    if (type === 'disguise') { cs[j].realPortrait = cs[j].portrait; cs[j].portrait = from.portrait }
+    return j
+  }
   function leave(st, cust) { st.misses++; st.i++; st.history.push('leave'); if (cust.isAlien) { /* 逃げられただけ */ } if (st.rumor >= RUMOR_MAX) st.end = 4 }
   // 終わり方（0〜5）。進行中は null
   function ending(st) {
@@ -148,7 +173,7 @@
     if (st.gen >= 3) return 3
     return 2
   }
-  var UR = { SEX: SEX, rng: rng, shuffle: shuffle, byId: byId, lineOf: lineOf, makeNight: makeNight, newState: newState, look: look, tell: tell, leave: leave, ending: ending, NIGHT_N: NIGHT_N, WARN_AT: WARN_AT, LEAVE_AT: LEAVE_AT, RUMOR_MAX: RUMOR_MAX }
+  var UR = { visit: visit, TROUBLE_TYPES: TROUBLE_TYPES, SEX: SEX, rng: rng, shuffle: shuffle, byId: byId, lineOf: lineOf, makeNight: makeNight, newState: newState, look: look, tell: tell, leave: leave, ending: ending, NIGHT_N: NIGHT_N, WARN_AT: WARN_AT, LEAVE_AT: LEAVE_AT, RUMOR_MAX: RUMOR_MAX }
   if (typeof window !== 'undefined') window.UR = UR
   if (typeof module !== 'undefined') module.exports = UR
 })()

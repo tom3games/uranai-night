@@ -46,4 +46,31 @@
     insult: ['言い方も内容も悪い占い師', 'Rude and wrong', '말투도 내용도 나쁜 점쟁이'],
     mix: ['言い方に難のある占い師', 'Could work on the delivery', '말투가 문제인 점쟁이']
   }
+
+  // 悪評で来る厄介な客（図星で切れた客がいると、同じ夜の後の客がこうなる）。hi=最初の一言（来た理由が分かる）・hit=当てた時・miss=外した時
+  D.TROUBLE = {
+    friend: {
+      hi: ['友達があなたに泣かされたと聞きまして。仕返しに来ました', 'My friend says you made them cry. I am here for revenge.', '친구가 당신 때문에 울었다고 해서요. 복수하러 왔어요.'],
+      hit: ['……全部当たってる。友達には「本物だった」と伝えます。仕返しは中止です', '...all correct. I will tell my friend you were real. Revenge is cancelled.', '……다 맞아요. 친구한테 진짜였다고 전할게요. 복수는 취소예요.'],
+      miss: ['ほら外れ！　友達に報告します！　星ひとつで！！', 'Wrong! I am telling my friend! One star!!', '틀렸죠! 친구한테 말할 거예요! 별 하나로!!']
+    },
+    tester: {
+      hi: ['口コミを見て来ました。当たるんですよね。当たらないんですよね', 'I read the reviews. You are accurate, right? You are not accurate, right?', '후기 보고 왔어요. 잘 맞힌다던데요. 안 맞힌다던데요.'],
+      hit: ['……悔しいので、星五つ書きます。「当たります」と', '...I am annoyed, so I will write five stars. It says "accurate."', '……분하니까 별 다섯 개 쓸게요. "잘 맞힙니다"라고.'],
+      miss: ['やっぱり！　今夜中に書き込みます！！', 'I knew it! I am posting tonight!!', '역시! 오늘 밤 안에 올릴 거예요!!']
+    },
+    dare: {
+      hi: ['私にも言ってみなさいよ。泣かない自信がありますから', 'Go on, say it to me too. I am confident I will not cry.', '저한테도 말해 보세요. 안 울 자신 있으니까.'],
+      hit: ['……泣いてません。目から水が出ているだけです', '...I am not crying. Water is just coming out of my eyes.', '……안 울어요. 눈에서 물이 나올 뿐이에요.'],
+      miss: ['ほら泣かない！　私の勝ち！！', 'See, no tears! I win!!', '봐요, 안 울죠! 제가 이겼어요!!']
+    },
+    disguise: {
+      hi: ['（低い声で）初めてです。さっきの者ではありません。ひげは地毛です', '(in a low voice) First visit. Not the one from before. The mustache is my own.', '(낮은 목소리로) 처음 왔어요. 아까 그 사람 아니에요. 수염은 원래 제 거예요.'],
+      hit: ['変装まで見抜かれた……！　さっきは切れてすみません。今回は図星で泣きます', 'You saw through the disguise...! Sorry I stormed out. This time I will just cry.', '변장까지 간파당하다니……! 아까 화내서 죄송해요. 이번엔 울게요.'],
+      miss: ['ほら、初対面には当たらない。口コミどおりだ', 'See, you cannot read a stranger. Just like the reviews say.', '봐요, 초면에는 못 맞히네요. 후기 그대로예요.']
+    },
+    leave: ['ほら、客をじろじろ見る！　口コミどおり！！', 'See, staring at customers! Just like the reviews!!', '봐요, 손님을 빤히 쳐다봐요! 후기 그대로예요!!']
+  }
+  D.RUDE_TAG.revenge = ['悪評を腕で取り返す占い師', 'Wins back a bad name with skill', '나쁜 평판을 실력으로 되찾는 점쟁이']
+  D.RUDE_TAG.worse = ['口コミに口コミを重ねる占い師', 'Bad reviews breed more bad reviews', '악평에 악평을 더하는 점쟁이']
 })()
