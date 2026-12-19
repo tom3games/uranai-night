@@ -442,7 +442,7 @@
   }
   async function share() {
     var cx = endCtx; if (!cx) return
-    var text = UI('shareText', { e: T(endObj(cx).t), n: cx.e === 0 ? 100 : cx.n, h: cx.e === 0 ? 99 : cx.h }) + '\n' + D.UI.tag
+    var text = (UI('shareText', { e: T(endObj(cx).t), n: cx.e === 0 ? 100 : cx.n, h: cx.e === 0 ? 99 : cx.h }) + '\n' + D.UI.tag).replace(/\n(#[^\n]*)$/, '\n' + ({ ja: '作', ko: '제작' }[lang] || 'by') + ' @ktomo_dev\n$1')
     try { TM && TM.share && TM.share('x') } catch (e) {}
     try {
       await document.fonts.load('800 100px "Shippori Mincho B1"', '百'); await document.fonts.load('800 100px "Nanum Myeongjo"', '백')
